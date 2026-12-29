@@ -190,18 +190,21 @@ def blocked(db,row):
                for v in identities(row))
 
 def handle_reply(db,lead_id,reply):
-    row=db.execute("SELECT report FROM leads WHERE id=?",(lead_id,)).fetchone()
+    from engagement import classify
+    label=classify(reply)
+    row=db.execute("SELECT report,status FROM leads WHERE id=?",(lead_id,)).fetchone()
     if not row: raise KeyError(lead_id)
     lead=json.loads(row[0])["lead"]
     reply=" ".join(reply.casefold().replace("’","'").split())
-    if blocked(db,lead) or re.search(r"\b(stop|remove|unsubscribe|opt[ -]?out|do not|don'?t|never|no more|not interested|leave me alone|take me off|no thanks|decline|no thank you|no longer|no contact|not now)\b",reply):
+    if row[1]=="suppressed" or label in ("opt_out","negative") or blocked(db,lead) or re.search(r"\b(stop|remove|unsubscribe|opt[ -]?out|do not|don'?t|never|no more|not interested|leave me alone|take me off|no thanks|decline|no thank you|no longer|no contact|not now)\b",reply):
         with db:
             db.executemany("INSERT OR IGNORE INTO suppressed VALUES (?)",[(v,) for v in identities(lead)])
             for lid,report in db.execute("SELECT id, report FROM leads").fetchall():
                 if blocked(db,json.loads(report)["lead"]):
                     db.execute("UPDATE leads SET status='suppressed' WHERE id=?",(lid,))
         return "suppressed"
-    status="review_demo" if re.search(r"\b(demo|walkthrough|interested|show me)\b",reply,re.I) else "manual_review"
+    if row[1]=="hold": return "hold"
+    status="review_demo" if label in ("demo","interested") else "manual_review"
     with db: db.execute("UPDATE leads SET status=? WHERE id=?",(status,lead_id))
     return status
 

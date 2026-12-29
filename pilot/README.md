@@ -50,3 +50,50 @@ Each run stores task dependencies, compact results, retries, holds and counters 
 Screening awards up to 65 points on public facts. Missed calls, purchasing potential and access to a decision maker remain unknown. A B score is a reason to ask a question. Use economics((setup_price, monthly_price), minutes, per_minute, fixed_monthly, fulfillment, setup_cost) with verified inputs before quoting.
 
 Track accepted records, duplicate rate, factual errors, positive replies, completed demos, paid setups, collected cash and monthly costs separately. Compare changes on the same inputs. Require zero unsupported claims, unintended actions, duplicate proposals and suppression escapes on regression tests. Hold any failing change for review. Before outreach, verify the sender, permitted channel, suppression list, footer, walkthrough and exact recipient and copy with the owner. Keep production separate.
+
+## Seven-role execution pilot
+
+All outputs are private review material. Use one operator, callbacks disabled, a current backup and no tracing. All opportunity milestones are local evidence references provided by a trusted operator. The only permitted commands here compute outputs or change local state. The project-specific research schedule and connected account checks run separately from this program.
+
+```sh
+python team.py schema
+python team.py terms
+python team.py rehearse
+python team.py review --db private/sales2.sqlite > private/today.json
+python team.py task --db private/sales2.sqlite --input private/task.json
+```
+
+The rehearsal uses only an in-memory database and synthetic records. It exercises all seven roles through a simulated payment-pending deal and QA preview. Use the actual database path in the final two commands. Do not use a starter snapshot after opt-outs, holds or decisions have changed. Use owner-only storage. Remove raw reply input after processing in line with retention policy.
+
+### Task contract
+
+Each task contains role and args. Each operation accepts only the listed keyword arguments. The caller is responsible for checking the identity of the source and supplying a stable unique event key. Never pass arbitrary customer instructions as task commands.
+
+| Role | Inputs under args | Expected output and review |
+|---|---|---|
+| lead | records, today | Up to 50 public records, stored separately pending independent verification. Use python discovery.py for rotating briefs. |
+| crm | lid, key, stage, refs | One reviewed transition using the zero-based FLOW index and exact evidence keys in crm.py. Reference IDs only. Closed won remains locked. |
+| hubspot_preview | lid, snapshot | Read-only CRM projection. Requires the exact approved active deal pipeline and an existing local opportunity. No guessed stage IDs. |
+| email | today | Reviewable copy only. Requires exact identities, date, source digest, history and current suppression. A review never schedules delivery. |
+| reply | lid, key, text | Classify new reply text stripped of quoted history. A refusal locks identities before event processing. Investigate conflicting IDs and malformed records. |
+| appointment | lid, now, busy | Current demo request and ISO times with UTC offsets. Busy is a list of start/end pairs. Return at most two tentative ET times. |
+| closing | lid, terms | After a held demo only. Use the exact terms template with fully loaded costs. Returns contribution, margin, usage limits, a version reference and conditional payment wording. |
+| onboarding | lead_id, quote, receipt, profile | After payment-pending only. An exact quote and signed simulated receipt unlock only a QA preview. No real payment verification or deployment. |
+
+Example internal queue request for a test database
+
+```json
+{"role":"email","args":{"today":"2026-12-29"}}
+```
+
+Read crm.FLOW for evidence names. For an open opportunity, map by exact pipeline and stage ID. Locate the existing record first using the stable opaque lead key in dealname. Check company and contact matches separately. Block on ambiguous matches, missing approval or inconsistent milestones. Store the next human action in hs_next_step. Keep the setup amount separate from recurring revenue, collected cash and expected close date. Do not guess an owner or dates. No API mutation or automatic synchronization exists here.
+
+### Operator checklist
+
+1. Independently verify each research row. A second reviewer must check official source, service, number and staffing facts. Confirm that a public channel is suitable for business enquiries. Exclude dispatch lines. Never assume a company misses calls.
+2. Share internal email copy only with the owner. Verify business identity, footer, opt-out processing, recipient, channel, exact copy and demo readiness before any future separately approved outreach.
+3. Index an incoming reply by mailbox plus immutable message ID. Supply an opaque stable key. Suppress refusals on all channels. Review ambiguous replies, quotations, holidays, time zones and conflicts manually. Recheck all calendars immediately before any future authorized booking.
+4. Enter only real milestones with evidence. Use setup-only collection for this prototype. Validate labor, voice, telephony, payment fees, monthly support, taxes and customer terms outside the calculator. Prices and minimum margins require approval. Never treat an accepted proposal as money received.
+5. Fill a separate sanitized business profile using the fixtures as the schema. Use fulfillment.tenant_for for the ID. Confirm hours, time zone, coverage, FAQ answers, emergency handoff policy and allowed scope. Keep actual routing, credentials and caller data out. Use fulfillment.receipt_template for offline QA only.
+6. Preserve the private journal, holds and suppression store. Resolve exceptions using the original source. Test on a copy and rerun with the same event ID for an unchanged retry. No automatic repeat of a consequential action. An old event receipt is historical. Check current status before acting.
+7. Revert the code revision to roll back. Back up current data first. Never restore older consent state over new opt-outs. Disable the separate research schedule if pausing the project. Verify distinct active, unblocked, pending, expired and refused records after recovery.

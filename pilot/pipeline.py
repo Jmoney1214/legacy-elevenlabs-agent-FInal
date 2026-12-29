@@ -82,6 +82,7 @@ def decide(db,ref,decision,today):
 
 def reply(db,lid,text,today):
     status=handle_reply(db,lid,text)
+    if status=="hold": return {"status":"hold","next":"Owner review only","due_for_review":today}
     with db:
         for ref,content in db.execute("SELECT ref,content FROM proposals WHERE lead_id=?",(lid,)).fetchall():
             email=json.loads(content)["to"]
