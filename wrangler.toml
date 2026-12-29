@@ -5,7 +5,7 @@ compatibility_flags = ["nodejs_compat"]
 
 [vars]
 SUPABASE_URL = "https://rffvoreqcpkqqxwprosg.supabase.co"
-N8N_WEBHOOK_URL = "https://legacywineandliquor.app.n8n.cloud/webhook/elevenlabs-call-complete"
+N8N_WEBHOOK_URL = "https://legacywineandliquor.app.n8n.cloud/webhook/vapi-call-complete"
 
 # Secrets (set via `wrangler secret put <NAME>`):
 # - SUPABASE_ANON_KEY
