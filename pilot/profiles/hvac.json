@@ -1,0 +1,35 @@
+{
+  "tenant_id": "hvac",
+  "version": 1,
+  "business": "Citrus Kite Cooling",
+  "industry": "HVAC",
+  "timezone": "America/New_York",
+  "hours": {
+    "mon": "08:00-18:00",
+    "tue": "08:00-18:00",
+    "wed": "08:00-18:00",
+    "thu": "08:00-18:00",
+    "fri": "08:00-18:00",
+    "sat": "09:00-13:00",
+    "sun": null
+  },
+  "services": [
+    "AC repair",
+    "heat pump installation",
+    "seasonal tune-ups"
+  ],
+  "service_area": "Sanford and Lake Mary, Florida",
+  "faqs": {
+    "Do you service heat pumps?": "We install heat pumps and offer seasonal tune-ups.",
+    "What does a tune-up include?": "A technician checks airflow, the thermostat and filter condition."
+  },
+  "escalation": [
+    "no cooling",
+    "AC stopped",
+    "no heat"
+  ],
+  "booking": "request_only",
+  "transfer": "office",
+  "voice": "warm",
+  "intake_question": "Which sample city needs service, and has the system stopped cooling?"
+}

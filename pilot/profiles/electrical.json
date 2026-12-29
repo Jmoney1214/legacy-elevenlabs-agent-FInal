@@ -1,0 +1,35 @@
+{
+  "tenant_id": "electrical",
+  "version": 1,
+  "business": "Mango Arc Electric",
+  "industry": "Electrical",
+  "timezone": "America/New_York",
+  "hours": {
+    "mon": "07:30-17:30",
+    "tue": "07:30-17:30",
+    "wed": "07:30-17:30",
+    "thu": "07:30-17:30",
+    "fri": "07:30-17:30",
+    "sat": "08:00-12:00",
+    "sun": null
+  },
+  "services": [
+    "outlet replacement",
+    "lighting installation",
+    "panel upgrades"
+  ],
+  "service_area": "Orlando and Winter Park, Florida",
+  "faqs": {
+    "Do you install lighting?": "We install interior and exterior residential lighting.",
+    "Do you replace outlets?": "We offer residential outlet replacement."
+  },
+  "escalation": [
+    "power outage",
+    "breaker keeps tripping",
+    "flickering lights"
+  ],
+  "booking": "request_only",
+  "transfer": "office",
+  "voice": "calm",
+  "intake_question": "Which sample city and which area of the property need electrical service?"
+}

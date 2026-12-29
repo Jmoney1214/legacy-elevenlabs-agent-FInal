@@ -1,0 +1,13 @@
+__pycache__/
+*.sqlite*
+*.db*
+private/
+*.html
+*.csv
+*.json
+!profiles/electrical.json
+!profiles/hvac.json
+!profiles/plumbing.json
+!profiles/roofing.json
+.env*
+.venv/

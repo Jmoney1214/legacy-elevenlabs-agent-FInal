@@ -1,0 +1,35 @@
+{
+  "tenant_id": "roofing",
+  "version": 1,
+  "business": "Pine Sail Roofing",
+  "industry": "Roofing",
+  "timezone": "America/New_York",
+  "hours": {
+    "mon": "08:00-16:30",
+    "tue": "08:00-16:30",
+    "wed": "08:00-16:30",
+    "thu": "08:00-16:30",
+    "fri": "08:00-16:30",
+    "sat": null,
+    "sun": null
+  },
+  "services": [
+    "roof inspections",
+    "shingle repair",
+    "roof replacement estimates"
+  ],
+  "service_area": "Sarasota and Bradenton, Florida",
+  "faqs": {
+    "Can you inspect my roof?": "We offer roof inspections for homes in our service area.",
+    "Do you repair shingles?": "We handle shingle repairs and can prepare roof replacement estimates."
+  },
+  "escalation": [
+    "active leak",
+    "roof caved in",
+    "storm damage"
+  ],
+  "booking": "request_only",
+  "transfer": "office",
+  "voice": "concise",
+  "intake_question": "Which sample city needs service, and is this a repair or an estimate?"
+}

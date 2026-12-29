@@ -1,0 +1,35 @@
+{
+  "tenant_id": "plumbing",
+  "version": 1,
+  "business": "Harbor Finch Plumbing",
+  "industry": "Plumbing",
+  "timezone": "America/New_York",
+  "hours": {
+    "mon": "07:00-17:00",
+    "tue": "07:00-17:00",
+    "wed": "07:00-17:00",
+    "thu": "07:00-17:00",
+    "fri": "07:00-17:00",
+    "sat": "08:00-14:00",
+    "sun": null
+  },
+  "services": [
+    "leak detection",
+    "drain clearing",
+    "water heater repair"
+  ],
+  "service_area": "Tampa and Brandon, Florida",
+  "faqs": {
+    "Do you repair water heaters?": "We repair residential water heaters.",
+    "Do you work on commercial properties?": "We currently handle residential plumbing only."
+  },
+  "escalation": [
+    "burst pipe",
+    "flooding",
+    "sewage backup"
+  ],
+  "booking": "request_only",
+  "transfer": "office",
+  "voice": "calm",
+  "intake_question": "Which sample city needs service, and is the water still running?"
+}
