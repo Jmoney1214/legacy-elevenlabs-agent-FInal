@@ -87,7 +87,10 @@ app.post("/tools/:toolName", async (c) => {
     );
 
   try {
-    const result = await handler(params, c.env);
+    const result = await handler(params, c.env, {
+      tool_call_id: payload.tool_call_id,
+      conversation_id: payload.conversation_id,
+    });
     return c.json(result);
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);

@@ -77,6 +77,14 @@ export async function insert<T = unknown>(
   return rows[0] ?? null;
 }
 
+export class InsertOnlyError extends Error {
+  readonly status: number;
+  constructor(status: number) {
+    super("Insert was not confirmed");
+    this.status = status;
+  }
+}
+
 /**
  * Insert a row without reading it back. Use for tables the worker's key may
  * write but not read: asking PostgREST to return the row there fails the insert.
@@ -85,7 +93,7 @@ export async function insertOnly(
   env: Env,
   table: string,
   data: Record<string, unknown>
-): Promise<void> {
+): Promise<"created" | "replay"> {
   const res = await fetch(restUrl(env, table), {
     method: "POST",
     headers: { ...headers(env), Prefer: "return=minimal" },
@@ -93,9 +101,17 @@ export async function insertOnly(
   });
 
   if (!res.ok) {
-    const err = await res.text();
-    throw new Error(`Supabase insert error (${table}): ${err}`);
+    // This key can insert but cannot read customer rows. Only acknowledge
+    // the specific unique index for our request, never a generic conflict.
+    const key = data.riley_request_key;
+    if (table === "restock_interest" && typeof key === "string" && res.status === 409) {
+      const guard = key.startsWith("event:") ? "riley_waitlist_event_uq" : "riley_waitlist_open_uq";
+      const err = await res.json() as { code?: string; message?: string };
+      if (err.code === "23505" && err.message?.includes('"' + guard + '"')) return "replay";
+    }
+    throw new InsertOnlyError(res.status);
   }
+  return "created";
 }
 
 /** Upsert a row (insert or update on conflict). */

@@ -3,6 +3,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 export interface Env {
+  WAITLIST_REPLAY_GUARD?: string;
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
   ELEVENLABS_API_KEY: string;
@@ -122,5 +123,6 @@ export interface RestockInterest {
 
 export type ToolHandler = (
   params: Record<string, unknown>,
-  env: Env
+  env: Env,
+  context?: Pick<ElevenLabsToolPayload, "tool_call_id" | "conversation_id">
 ) => Promise<ToolResponse>;

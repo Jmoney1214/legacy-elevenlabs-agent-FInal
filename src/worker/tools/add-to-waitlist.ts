@@ -1,4 +1,5 @@
-import { insertOnly } from "../lib/supabase";
+import { waitlistKey, type EventContext } from "../lib/waitlist-key";
+import { insertOnly, InsertOnlyError } from "../lib/supabase";
 import { toE164 } from "../lib/phone";
 import type { Env, RestockInterest, ToolResponse } from "../lib/types";
 
@@ -13,7 +14,8 @@ import type { Env, RestockInterest, ToolResponse } from "../lib/types";
  */
 export async function addToWaitlist(
   params: Record<string, unknown>,
-  env: Env
+  env: Env,
+  context: EventContext = {}
 ): Promise<ToolResponse> {
   const productName = String(params.product_name ?? "").trim();
   if (!productName) {
@@ -35,13 +37,28 @@ export async function addToWaitlist(
   };
 
   try {
-    await insertOnly(env, "restock_interest", { ...entry });
+    const guard = env.WAITLIST_REPLAY_GUARD === "1";
+    const row = guard ? {
+      ...entry,
+      riley_request_key: await waitlistKey(entry, {
+        tool_call_id: context.tool_call_id ?? params.tool_call_id,
+        conversation_id: context.conversation_id ?? params.conversation_id,
+      }),
+    } : { ...entry };
+    const outcome = await insertOnly(env, "restock_interest", row);
+    if (outcome === "replay") {
+      return { result: `We've already received this request for ${productName}. No second entry was created.` };
+    }
     return {
       result: `You've been added to our waitlist for ${productName}. We'll reach out as soon as it's back in stock!`,
     };
   } catch (error) {
-    const msg = error instanceof Error ? error.message : String(error);
-    console.error("add_to_waitlist error:", msg);
+    // Never log a raw provider response. A timeout can happen after commit.
+    const status = error instanceof InsertOnlyError ? error.status : undefined;
+    console.error("add_to_waitlist save unconfirmed", status ?? "transport or unexpected response");
+    if (!status || status === 408 || status >= 500) {
+      return { result: "Save unconfirmed. Do not promise a notification. Offer to transfer the caller to the team." };
+    }
     // Never tell the caller they're on the list when the save failed.
     return {
       result: `The waitlist request for ${productName} was NOT saved. Do not say they were added. Apologize briefly and offer to transfer them to the team.`,
