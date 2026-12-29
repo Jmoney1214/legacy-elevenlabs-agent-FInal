@@ -15,10 +15,11 @@ export interface Env {
 // ═══════════════════════════════════════════════════════════════════
 
 export interface ElevenLabsToolPayload {
-  tool_call_id: string;
-  tool_name: string;
-  parameters: Record<string, unknown>;
-  conversation_id: string;
+  tool_call_id?: string;
+  tool_name?: string;
+  parameters?: Record<string, unknown>;
+  conversation_id?: string;
+  [argument: string]: unknown;
 }
 
 export interface ToolResponse {
@@ -39,7 +40,7 @@ export interface EndOfCallPayload {
 // ═══════════════════════════════════════════════════════════════════
 
 export interface InventoryItem {
-  id: number;
+  item_id: string;
   description: string;
   price: number;
   qoh: number;
@@ -109,9 +110,10 @@ export interface CustomerContext {
 }
 
 export interface RestockInterest {
-  customer_id: number;
-  product_name: string;
-  notes?: string;
+  customer_phone: string;
+  customer_name: string | null;
+  product_requested: string;
+  notes: string | null;
 }
 
 // ═══════════════════════════════════════════════════════════════════

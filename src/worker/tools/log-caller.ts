@@ -71,14 +71,15 @@ export async function logCaller(
     // Forward to n8n webhook (fire-and-forget with retry)
     if (env.N8N_WEBHOOK_URL) {
       forwardToN8n(env.N8N_WEBHOOK_URL, {
-        phone,
+        caller_phone: phone,
         caller_name: callerName,
         customer_id: customerId,
-        summary,
-        outcome,
+        summary: summary ?? "Call completed",
+        outcome: outcome ?? "inquiry",
         products_discussed: productsDiscussed,
-        sentiment,
+        sentiment: sentiment ?? "neutral",
         conversation_id: conversationId,
+        source: "elevenlabs",
         timestamp: new Date().toISOString(),
       }).catch((err) => {
         console.error("n8n forwarding failed after retries:", err);

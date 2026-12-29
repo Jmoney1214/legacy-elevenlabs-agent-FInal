@@ -31,7 +31,7 @@ export async function checkInventory(
   // Try RPC search first (uses existing search_inventory function in Supabase)
   try {
     items = await rpc<InventoryItem[]>(env, "search_inventory", {
-      search_term: sanitized,
+      search_query: sanitized,
     });
   } catch {
     // RPC not available or failed — fall back to ILIKE search
@@ -44,7 +44,7 @@ export async function checkInventory(
     for (const keyword of keywords) {
       const results = await textSearch<InventoryItem>(
         env,
-        "products",
+        "inventory",
         "description",
         keyword,
         { limit: 20 }
@@ -52,11 +52,11 @@ export async function checkInventory(
       items.push(...results);
     }
 
-    // Deduplicate by id
-    const seen = new Set<number>();
+    // Deduplicate (a product can match more than one keyword)
+    const seen = new Set<string>();
     items = items.filter((item) => {
-      if (seen.has(item.id)) return false;
-      seen.add(item.id);
+      if (seen.has(item.item_id)) return false;
+      seen.add(item.item_id);
       return true;
     });
   }

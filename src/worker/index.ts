@@ -76,8 +76,18 @@ app.post("/tools/:toolName", async (c) => {
     );
   }
 
+  // ElevenLabs posts the tool arguments as the top-level JSON body. Fall back to
+  // that shape when there is no `parameters` wrapper (test-tools.ts still sends one).
+  const params =
+    payload.parameters ??
+    Object.fromEntries(
+      Object.entries(payload).filter(
+        ([k]) => !["tool_call_id", "tool_name", "conversation_id", "parameters"].includes(k)
+      )
+    );
+
   try {
-    const result = await handler(payload.parameters ?? {}, c.env);
+    const result = await handler(params, c.env);
     return c.json(result);
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);

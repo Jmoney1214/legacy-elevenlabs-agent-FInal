@@ -50,7 +50,7 @@ export async function smartRecommend(
   // Query inventory
   let items: InventoryItem[];
   try {
-    items = await query<InventoryItem>(env, "products", {
+    items = await query<InventoryItem>(env, "inventory", {
       filters,
       order: { column: "price", ascending: false },
       limit: 50,
