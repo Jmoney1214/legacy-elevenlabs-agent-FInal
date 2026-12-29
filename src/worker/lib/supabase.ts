@@ -77,6 +77,27 @@ export async function insert<T = unknown>(
   return rows[0] ?? null;
 }
 
+/**
+ * Insert a row without reading it back. Use for tables the worker's key may
+ * write but not read: asking PostgREST to return the row there fails the insert.
+ */
+export async function insertOnly(
+  env: Env,
+  table: string,
+  data: Record<string, unknown>
+): Promise<void> {
+  const res = await fetch(restUrl(env, table), {
+    method: "POST",
+    headers: { ...headers(env), Prefer: "return=minimal" },
+    body: JSON.stringify(data),
+  });
+
+  if (!res.ok) {
+    const err = await res.text();
+    throw new Error(`Supabase insert error (${table}): ${err}`);
+  }
+}
+
 /** Upsert a row (insert or update on conflict). */
 export async function upsert<T = unknown>(
   env: Env,

@@ -1,12 +1,11 @@
-import { insert } from "../lib/supabase";
-import type { Env, ToolResponse } from "../lib/types";
+import { insertOnly } from "../lib/supabase";
+import { toE164 } from "../lib/phone";
+import type { Env, RestockInterest, ToolResponse } from "../lib/types";
 
 /**
- * add_to_waitlist — Add a customer to the restock interest list.
- * Also logs the interaction with outcome='waitlisted'.
+ * add_to_waitlist — Add a caller to the restock waitlist.
  *
  * Parameters:
- *   customer_id?: number
  *   phone: string
  *   product_name: string — the product they want notified about
  *   caller_name?: string
@@ -21,44 +20,31 @@ export async function addToWaitlist(
     return { result: "I need to know which product you'd like to be notified about." };
   }
 
-  const phone = String(params.phone ?? "").trim();
-  const customerId = params.customer_id ? Number(params.customer_id) : null;
-  const callerName = params.caller_name ? String(params.caller_name) : undefined;
-  const notes = params.notes ? String(params.notes) : undefined;
+  const phone = toE164(String(params.phone ?? ""));
+  if (!phone) {
+    return {
+      result: `Not added yet: a full 10-digit phone number is needed. Ask the caller for the best number to reach them about ${productName}, then try again.`,
+    };
+  }
+
+  const entry: RestockInterest = {
+    customer_phone: phone,
+    customer_name: params.caller_name ? String(params.caller_name).trim() : null,
+    product_requested: productName,
+    notes: params.notes ? String(params.notes).trim() : null,
+  };
 
   try {
-    // Insert into restock_interest
-    await insert(env, "restock_interest", {
-      customer_id: customerId,
-      product_name: productName,
-      phone,
-      caller_name: callerName,
-      notes,
-      fulfilled: false,
-    });
-
-    // Also log as a customer interaction
-    if (customerId || phone) {
-      await insert(env, "customer_interactions", {
-        customer_id: customerId,
-        channel: "phone_inbound",
-        direction: "inbound",
-        summary: `Added to waitlist for: ${productName}`,
-        products_discussed: [productName],
-        outcome: "waitlisted",
-        caller_phone: phone,
-        caller_name: callerName,
-      });
-    }
-
+    await insertOnly(env, "restock_interest", { ...entry });
     return {
       result: `You've been added to our waitlist for ${productName}. We'll reach out as soon as it's back in stock!`,
     };
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     console.error("add_to_waitlist error:", msg);
+    // Never tell the caller they're on the list when the save failed.
     return {
-      result: `I've noted your interest in ${productName}. Our team will follow up when it's available.`,
+      result: `The waitlist request for ${productName} was NOT saved. Do not say they were added. Apologize briefly and offer to transfer them to the team.`,
     };
   }
 }

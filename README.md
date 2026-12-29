@@ -29,14 +29,17 @@ npm install
 
 ### 2. Run Supabase migrations
 
-Run each SQL file in `migrations/` against your Supabase project (in order):
+The live waitlist only needs migration 005 (already applied to production):
 
 ```bash
-psql $DATABASE_URL -f migrations/001-customer-preferences.sql
-psql $DATABASE_URL -f migrations/002-customer-interactions.sql
-psql $DATABASE_URL -f migrations/003-get-customer-context.sql
-psql $DATABASE_URL -f migrations/004-add-consent-column.sql
+psql $DATABASE_URL -f migrations/005-restock-interest-notes.sql
 ```
+
+> **Don't run 001–003 as they are.** They were never applied and don't match the
+> live database: `customers.id` is a UUID there, not a BIGINT, and
+> `restock_interest` has no `customer_id`, `product_name` or `fulfilled` column.
+> Call notes are saved to `call_logs` by the `elevenlabs-post-call` Supabase
+> Edge Function, not by this worker.
 
 ### 3. Configure environment
 
