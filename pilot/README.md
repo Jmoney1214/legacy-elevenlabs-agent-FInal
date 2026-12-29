@@ -97,3 +97,21 @@ Read crm.FLOW for evidence names. For an open opportunity, map by exact pipeline
 5. Fill a separate sanitized business profile using the fixtures as the schema. Use fulfillment.tenant_for for the ID. Confirm hours, time zone, coverage, FAQ answers, emergency handoff policy and allowed scope. Keep actual routing, credentials and caller data out. Use fulfillment.receipt_template for offline QA only.
 6. Preserve the private journal, holds and suppression store. Resolve exceptions using the original source. Test on a copy and rerun with the same event ID for an unchanged retry. No automatic repeat of a consequential action. An old event receipt is historical. Check current status before acting.
 7. Revert the code revision to roll back. Back up current data first. Never restore older consent state over new opt-outs. Disable the separate research schedule if pausing the project. Verify distinct active, unblocked, pending, expired and refused records after recovery.
+
+## Phase 3 • internal sales desk
+
+```sh
+python -m unittest discover
+python rehearse_batch.py --db private/sales2.sqlite --day YYYY-MM-DD --expect 5
+python desk.py private private/review.html
+```
+
+Use the checkpoint day for historical tests. Never backdate authorization. The rehearsal creates fresh in-memory copies for each business and uses synthetic messages, financial terms and receipts. Open the generated HTML locally. Export review decisions before closing. No external actions or CRM synchronization occur. A change to a note, time preference or cost input invalidates that section's review. The ten UI examples are isolated previews.
+
+Keep the SQLite database, configuration, records and HTML private. The desk reads sales2.sqlite and three JSON files in the chosen private folder.
+
+- companies.json is a list of approved company records with name, domain, id and url verified in HubSpot.
+- scenarios.json maps each approved domain to seven strings in sequence. Provide a scenario title, two alternating caller and receptionist exchanges, a sample handoff and a discovery question. Use fictional caller details only.
+- phase3.json contains day as YYYY-MM-DD and calendar as a list of busy periods with offset-aware start and end timestamps. The dashboard shows hypothetical options based on that snapshot. Recheck before using any time. All costs and fees entered are assumptions until verified.
+
+The read-only mailbox bridge is inbound.ingest(team, provider, mailbox, message, approvals). See inbound.py for the connector shapes and trust requirements and test_inbound.py for examples. Use approved inbound records only. Unknown or ambiguous replies require review. Keep refusals and current holds regardless of the snapshot. No polling service is installed. Sender onboarding and any real delivery require separate authorization.
