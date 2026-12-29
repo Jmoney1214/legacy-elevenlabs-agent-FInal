@@ -40,6 +40,9 @@ export async function addToWaitlist(
     const guard = env.WAITLIST_REPLAY_GUARD === "1";
     const row = guard ? {
       ...entry,
+      ...(env.WAITLIST_PENDING_GUARD === "1"
+        ? { riley_pending_key: await waitlistKey(entry, {}) }
+        : {}),
       riley_request_key: await waitlistKey(entry, {
         tool_call_id: context.tool_call_id ?? params.tool_call_id,
         conversation_id: context.conversation_id ?? params.conversation_id,

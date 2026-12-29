@@ -20,6 +20,7 @@ await db.exec(`
 `);
 const migration = await readFile(new URL('../migrations/006-waitlist-replay.sql',import.meta.url),'utf8');
 await db.exec(migration);
+await db.exec(await readFile(new URL('../staging/007-pending-waitlist.sql',import.meta.url),'utf8'));
 const original = globalThis.fetch;
 const count = async () => (await db.query('SELECT count(*)::int AS n FROM public.restock_interest')).rows[0].n;
 const request = {phone:"4075550142",product_name:"Mock product",notes:"2 bottles"};
@@ -36,8 +37,11 @@ globalThis.fetch = async (url,init) => {
       const keyed = Object.hasOwn(b,'riley_request_key');
       const args=[b.customer_phone,b.customer_name,b.product_requested,b.notes];
       if(keyed) args.push(b.riley_request_key);
+      const pending = Object.hasOwn(b,'riley_pending_key');
+      if(pending) args.push(b.riley_pending_key);
       await tx.query('INSERT INTO public.restock_interest (customer_phone, customer_name, product_requested, notes'+
-        (keyed?',riley_request_key':'')+') VALUES ($1,$2,$3,$4'+(keyed?',$5':'')+')',args);
+        (keyed?',riley_request_key':'')+(pending?',riley_pending_key':'')+') VALUES ($1,$2,$3,$4'+
+        (keyed?',$5':'')+(pending?',$6':'')+')',args);
     });
     return new Response(null,{status:201});
   } catch(e) {
@@ -72,5 +76,18 @@ try {
   assert.match(await run(request,{...env,WAITLIST_REPLAY_GUARD:'0'}),/been added/);
   assert.equal(await count(),7);
   assert.equal((await db.query("SELECT id FROM public.restock_interest WHERE customer_phone='legacy'")).rows.length,2);
+  const both={...env,WAITLIST_PENDING_GUARD:'1'};
+  const item={...request,product_name:'New sample'};
+  const results=await Promise.all(Array.from({length:20},(_,i)=>run(i%2
+    ? {parameters:item,conversation_id:'stage',tool_call_id:String(i)}
+    : {...item,phone:'+1 407-555-0142',product_name:'  NEW   sample '},both)));
+  assert.equal(results.filter(s=>s.includes('already received')).length,19);
+  assert.equal(await count(),8);
+  assert.match(await run({...item,notes:'other size'},both),/been added/);
+  assert.equal(await count(),9);
+  await db.exec('UPDATE public.restock_interest SET notified=true WHERE riley_pending_key IS NOT NULL');
+  assert.match(await run(item,both),/been added/);
+  assert.equal(await count(),10);
+  console.log('PASS: 20 mixed missing and changing IDs -> 1 pending row. Changed notes and renewal preserved.');
   console.log('PASS: 20 same-event submissions -> 1 row. Pending replay, new signup, changes, legacy rows and flag off verified.');
 }finally{globalThis.fetch=original;await db.close()}

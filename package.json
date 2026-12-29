@@ -7,7 +7,8 @@
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",
     "check": "tsc --noEmit",
-    "test": "tsx --test src/worker/tools/add-to-waitlist.test.ts",
+    "test": "node --import tsx --test src/worker/tools/add-to-waitlist.test.ts tests/registered-tools.mjs",
+    "test:rehearsal": "npm test && node --import tsx --test tests/rehearsal.mjs && node --import tsx tests/waitlist-db.mjs",
     "setup-agent": "tsx src/setup/create-agent.ts",
     "test-tools": "tsx scripts/test-tools.ts"
   },
@@ -16,6 +17,7 @@
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250410.0",
+    "@electric-sql/pglite": "0.6.4",
     "@types/node": "^25.5.2",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",

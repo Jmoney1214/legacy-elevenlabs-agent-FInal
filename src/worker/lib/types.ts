@@ -4,6 +4,7 @@
 
 export interface Env {
   WAITLIST_REPLAY_GUARD?: string;
+  WAITLIST_PENDING_GUARD?: string;
   SUPABASE_URL: string;
   SUPABASE_ANON_KEY: string;
   ELEVENLABS_API_KEY: string;

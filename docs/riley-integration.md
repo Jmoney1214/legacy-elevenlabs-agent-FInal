@@ -1,6 +1,26 @@
 # Riley integration and release checklist
 
-Start with the six-tool release at 114ced3 on de. This review adds a **disabled** waitlist guard. It does not register any additional tool, publish an agent, migrate a database or change the live number. The eight other tools are specified in a separate V2 inventory. Their exact implementations require local review.
+Start with the six-tool release at 114ced3 on de. This branch adds two opt-in waitlist guards and an isolated 14-tool **local rehearsal**. The ordinary Worker still registers six tools. The rehearsal has its own entry point and no provider setup or deployment script. Keep the live number, setup and production database unchanged during this review.
+
+## Run the local checks
+
+Use a disposable checkout with Node 24 and no provider secrets.
+
+```sh
+npm ci --ignore-scripts
+npm run check
+npm run test:rehearsal
+```
+
+The suite uses synthetic records, an in-process HTTP adapter and embedded PostgreSQL. Expected failures include unknown-tool messages from the six-tool build and injected network outages. All tests must pass. The tests do not verify live PostgREST, provider routing or concurrency across independent database connections. Never run the setup or live smoke scripts for these checks.
+
+## What the rehearsal connects
+
+- `src/staging/index.ts` dispatches the original six through the existing Worker, plus eight adapted handlers. It rejects mismatched body and URL names. It excludes the end-of-call route and clears forwarding credentials. `src/staging/manifest.ts` builds a local review contract from the six baseline schemas and eight additions. It does not publish to ElevenLabs.
+- The harness supplies STAGE_ENABLED=1, an explicit comma-separated STAGE_TOOLS list, a test STAGE_SECRET checked against x-webhook-secret, STAGE_KEY and a separate STAGE_RPC_TOKEN with the riley_rehearsal role. STAGE_ORIGIN accepts only a loopback gateway with the /rest/v1 prefix or the intercepted db.invalid test host. No production bindings are inherited. Use synthetic data only.
+- `staging/008-rehearsal.sql` is a disposable replacement for the conflicting V2 schema. See tests/rehearsal.mjs for fixture prerequisites. Provision short-lived random session tokens outside the model and pass x-stage-session through the trusted test harness. Sessions accept reserved fictional phone numbers. This simulates ownership for one session. A real identity verification and cross-call recovery flow is still required.
+- The intake queue deduplicates identical normalized details within a session. Changed details create a separate entry. One pickup draft per session uses sorted item IDs, positive quantities, database prices and stock, with no automatic discount. Use IDs from test fixtures or pairing results. Changing a draft requires staff review. No stock is reserved. One explicitly seeded slot can be assigned to one draft. Only a payment preview is recorded per draft. No alerts, payment links, charges, texts or actual bookings are sent.
+- Keep the private setup and knowledge files out of this repository. The earlier helper lacks the insert-only waitlist path, its schema assumes numeric customer IDs, and its setup can continue after upload failures. Confirm hours, pricing, consent, transfers, all six knowledge files and built-ins separately before any provider change.
 
 ## Compare outside production
 
@@ -14,13 +34,13 @@ The script never runs the candidate. With `--bundle` it writes a private review 
 
 ## Waitlist safety
 
-1. Apply only 006 to a disposable database matching the existing restock table with the notes column. Verify the exact PostgREST role can insert without returning rows, schema reload completes, duplicate errors name the expected index and current readers tolerate a new nullable column. The two partial unique indexes exclude old rows. Lock timeout aborts instead of waiting indefinitely. Do not run the entire historical migration chain.
+1. Apply 006 and then staging/007-pending-waitlist.sql to a disposable database matching the existing restock table with the notes column. Verify the exact PostgREST role can insert without returning rows, schema reload completes, duplicate errors name the expected index and current readers tolerate a new nullable column. The two partial unique indexes exclude old rows. Lock timeout aborts instead of waiting indefinitely. Do not run the entire historical migration chain.
 2. Deploy a separate Worker for testing, no live number or customer data, with its own test database, authenticated webhooks and all outbound dispatch disabled. With WAITLIST_REPLAY_GUARD unset, writes have the current shape. Set it to 1 only on the test Worker after the schema is ready.
-3. The key covers canonical phone, product, notes and available conversation/tool call IDs. Changed quantity or size in notes is a new request. A stable event key persists after notification. With no IDs, only an identical pending signup conflicts until notified becomes true. Names do not distinguish signups. If providers change or omit IDs between attempts, keys can differ. Validate real redacted request shapes. Confirm the staff notification process actually closes pending rows. Never reuse this policy for payments.
+3. The key covers canonical phone, product, notes and available conversation/tool call IDs. Changed quantity or size in notes is a new request. A stable event key persists after notification. With no IDs, only an identical pending signup conflicts until notified becomes true. Names do not distinguish signups. With only 006, changing or missing IDs can cause duplicates. After 007, enable WAITLIST_PENDING_GUARD=1 alongside WAITLIST_REPLAY_GUARD=1. This adds one pending key for the same normalized phone, product and notes across IDs. Only newly guarded rows participate. Once notified, only the originally stored event ID remains protected against a late replay. There is no backfill or automatic deletion. Validate real redacted request shapes. Confirm the staff notification process actually closes pending rows. Never reuse this policy for payments.
 4. Require one durable record from concurrent retries, a new signup after notification for ID-less calls, honest feedback on database failure, and no duplicate downstream alert. Never treat a missing column, unrelated constraint or transport failure as a replay. Test all six routes and record baseline latency, error rates and transfer outcomes. The local PostgreSQL test serializes database operations. Also test true multi-connection concurrency in staging.
 5. After explicit release approval, capture the previous Worker revision and bindings, deploy schema first, verify old-client behavior, then deploy with guard disabled. Enable only after checking the schema and routing. During cutover avoid mixing guarded and unguarded writers. Roll back by disabling the guard or restoring the prior Worker. Leave the additive column and indexes in place. Disabling stops deduplication. Do not delete historical rows or replay unconfirmed events blindly.
 
-## Port the other eight in separate changes
+## Release gates for the eight additions
 
 Keep the final dispatcher, successful insert-only waitlist handling, inventory RPC argument, phone normalization and customer fallback. Retain the two current knowledge documents. Merge the four additional files only after business review. Avoid replacing the full setup configuration. The current uploader explicitly names two documents. Make uploads fail closed and verify tool IDs, auth headers, voice and routing against a separate test agent before changing any prompt. Compare both sources for the existing six handlers. Test UUID customer identity and table availability before trusting preference or call logging writes.
 
@@ -35,16 +55,4 @@ Keep the final dispatcher, successful insert-only waitlist handling, inventory R
 | 5 | schedule_pickup | Owner-approved hours, local time and overnight boundaries. Reserve atomically and test capacity races. |
 | 6 | send_payment_link | Test-mode payments and simulated messaging first. Bind to verified order, recipient and amount. Reuse the same checkout on retry and deduplicate SMS dispatch separately. |
 
-Rework the candidate 005-v2-tables.sql as reviewed changes numbered 007 or later. Never replace 005-restock-interest-notes.sql. Check UUID foreign keys, waitlist columns, constraints, least privilege, row policies and rollback for each change. Keep new handlers out of both the Worker registry and ElevenLabs tool list until enabled per tool in staging. Reject calls to disabled tools. Keep test and production identities separate. Independently test timeouts, retry after commit, partial failures, provider outages and human fallback. Approve each promotion separately. A duplicated call log, n8n delivery, or future payment is a separate operation requiring its own durable event key.
-
-## Reproduce in a disposable checkout
-
-```sh
-npm ci --ignore-scripts
-npm run check
-node --import tsx --test src/worker/tools/add-to-waitlist.test.ts tests/registered-tools.mjs
-npm install --no-save --package-lock=false --ignore-scripts @electric-sql/pglite@0.6.4
-node --import tsx tests/waitlist-db.mjs
-```
-
-These tests do not call providers. The PostgreSQL test uses a synthetic schema, a write-only role, the actual SQL migration and a local HTTP adapter. It does not validate real PostgREST responses. Do not use the live smoke-test or setup scripts for these checks.
+Never replace 005-restock-interest-notes.sql or apply the earlier V2 migration. Keep the rehearsal schema out of production. Reconcile real UUID foreign keys, role permissions, row policies, verified caller identity, item ID mapping, payment state and rollback before building the production adapter. Call logs, post-call automations and staff alerts need independent durable event keys with verified downstream acknowledgement. Current baseline mocks do not prove those writes succeed against the target schema. Require owner approval for each promotion.

@@ -107,7 +107,9 @@ export async function insertOnly(
     if (table === "restock_interest" && typeof key === "string" && res.status === 409) {
       const guard = key.startsWith("event:") ? "riley_waitlist_event_uq" : "riley_waitlist_open_uq";
       const err = await res.json() as { code?: string; message?: string };
-      if (err.code === "23505" && err.message?.includes('"' + guard + '"')) return "replay";
+      const pending = typeof data.riley_pending_key === "string" &&
+        err.message?.includes('"riley_waitlist_pending_uq"');
+      if (err.code === "23505" && (pending || err.message?.includes('"' + guard + '"'))) return "replay";
     }
     throw new InsertOnlyError(res.status);
   }
