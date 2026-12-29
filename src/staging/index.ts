@@ -38,9 +38,20 @@ app.post("/tools/:name", async c => {
     N8N_WEBHOOK_URL:"", ELEVENLABS_API_KEY:"", WAITLIST_REPLAY_GUARD:"1", WAITLIST_PENDING_GUARD:"1"
   };
   if (original.includes(name)) {
+    // The baseline dispatcher strips envelope metadata. Preserve the call ID for logging.
+    if (name === "log_caller") {
+      if (typeof body.conversation_id !== "string" || !body.conversation_id.trim()) {
+        return c.json({error:"Conversation ID required"},400);
+      }
+      body.parameters = { ...(object(body.parameters) ? body.parameters : body),
+        conversation_id:body.conversation_id.trim() };
+    }
     const response = await baseline.request("/tools/"+name,{method:"POST",body:JSON.stringify(body),
       headers:{"x-webhook-secret":cfg.STAGE_SECRET,"Content-Type":"application/json"}},env);
     const data = await response.json() as {result:string};
+    if (name === "log_caller" && data.result !== "Call logged successfully.") {
+      return c.json({result:"Call log unconfirmed. Reconcile the conversation ID."},503);
+    }
     return c.json({result:"Rehearsal only. "+data.result});
   }
   const token = c.req.header("x-stage-session");

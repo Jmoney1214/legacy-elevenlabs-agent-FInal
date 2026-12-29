@@ -31,7 +31,7 @@ for(const [name,params,expected,paths] of cases) {
       STAGE_KEY:"sample",STAGE_TOOLS:routes.join(","),N8N_WEBHOOK_URL:"https://unused.invalid"} : {SUPABASE_URL:"https://db.invalid",SUPABASE_ANON_KEY:"fake",WEBHOOK_SECRET:"unit"};
     for (const body of [params,{parameters:params,tool_call_id:"mock",conversation_id:"mock"}]){
       seen.length=0;
-      const res=await target.request("/tools/"+name,{method:"POST",headers:{"x-webhook-secret":"unit","Content-Type":"application/json"},body:JSON.stringify(body)},env);
+      const res=await target.request("/tools/"+name,{method:"POST",headers:{"x-webhook-secret":"unit","Content-Type":"application/json"},body:JSON.stringify(target===stage && name==="log_caller"?{...body,conversation_id:"mock"}:body)},env);
       assert.equal(res.status,200);
       assert.match((await res.json()).result,expected);
       assert.deepEqual(seen,paths);

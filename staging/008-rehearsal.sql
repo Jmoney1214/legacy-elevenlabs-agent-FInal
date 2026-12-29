@@ -25,6 +25,11 @@ CREATE TABLE riley_stage.orders (
 CREATE TABLE riley_stage.payment_previews (
   order_id uuid PRIMARY KEY REFERENCES riley_stage.orders, created timestamptz DEFAULT now()
 );
+ALTER TABLE riley_stage.sessions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE riley_stage.intake ENABLE ROW LEVEL SECURITY;
+ALTER TABLE riley_stage.slots ENABLE ROW LEVEL SECURITY;
+ALTER TABLE riley_stage.orders ENABLE ROW LEVEL SECURITY;
+ALTER TABLE riley_stage.payment_previews ENABLE ROW LEVEL SECURITY;
 CREATE FUNCTION public.riley_stage_action(p_session uuid, p_action text, p_data jsonb)
 RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, riley_stage AS $$
 DECLARE
@@ -102,11 +107,12 @@ BEGIN
 END;
 $$;
 REVOKE ALL ON FUNCTION public.riley_stage_action(uuid,text,jsonb) FROM PUBLIC;
--- Abort if platform-specific default grants would leave another web role with access.
+-- Remove grants inherited from platform default privileges before verifying access.
 DO $$
 DECLARE role_name text;
 BEGIN
-  FOR role_name IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated') LOOP
+  FOR role_name IN SELECT rolname FROM pg_roles WHERE rolname IN ('anon','authenticated','service_role') LOOP
+    EXECUTE format('REVOKE ALL ON FUNCTION public.riley_stage_action(uuid,text,jsonb) FROM %I',role_name);
     IF has_function_privilege(role_name, 'public.riley_stage_action(uuid,text,jsonb)', 'EXECUTE') THEN
       RAISE EXCEPTION 'Unexpected default grant to %', role_name;
     END IF;
