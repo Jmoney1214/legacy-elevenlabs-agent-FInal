@@ -23,6 +23,8 @@ def _source(db,lid,today):
     row=db.execute("SELECT report,status FROM leads WHERE id=?",(lid,)).fetchone()
     if not row or row[1]!="draft_only": raise ValueError("contact unavailable")
     report=json.loads(row[0]); lead=report["lead"]
+    from qualification import guard
+    guard(db,lid,lead,today)
     if blocked(db,lead): raise ValueError("suppressed")
     research({**report,"today":today});verification(report)
     if audit(report)!= {"auditor":report["auditor"]} or report["outreach"]["status"]!="review":
@@ -39,6 +41,8 @@ def hold(db,lid):
 
 def prepare(db,lid,contact,today):
     report=_source(db,lid,today)
+    from qualification import guard
+    guard(db,lid,report["lead"],today,contact["email"])
     if not re.fullmatch(r"[a-z0-9._+%-]+@[a-z0-9.-]+\.[a-z]{2,}",contact["email"]): raise ValueError("invalid email")
     if contact["source"]!=report["lead"]["source"] or contact["verified_on"]!=today:
         raise ValueError("recheck the source")
@@ -57,6 +61,7 @@ def prepare(db,lid,contact,today):
              "source":contact["source"],"review":report["auditor"]["review_id"],"date":today,
              "lead_id":lid,"use":"internal_copy_only"}
     ref=fingerprint(content)
+    guard(db,lid,report['lead'],today,contact['email'],ref)
     with db:
         if not db.execute("SELECT 1 FROM proposals WHERE ref=?",(ref,)).fetchone():
             db.execute("UPDATE proposals SET state='superseded' WHERE lead_id=? AND state IN ('pending','copy_reviewed')",(lid,))
@@ -71,9 +76,11 @@ def decide(db,ref,decision,today):
     if not row or row[2]!="pending" or row[3]!=today: raise ValueError("unknown, obsolete or expired")
     payload=json.loads(row[1])
     report=_source(db,row[0],today)
+    from qualification import guard
     if (fingerprint(payload)!=ref or payload["review"]!=report["auditor"]["review_id"]
         or payload["lead_id"]!=row[0] or db.execute("SELECT 1 FROM suppressed WHERE identity=?",(payload["to"],)).fetchone()):
         raise ValueError("recheck proposal")
+    guard(db,row[0],report["lead"],today,payload["to"],ref)
     with db:
         if db.execute("UPDATE proposals SET state=? WHERE ref=? AND state='pending'",(decision,ref)).rowcount!=1:
             raise ValueError("decision conflict")
@@ -102,7 +109,8 @@ if __name__=="__main__":
     parser.add_argument("--lead")
     args=parser.parse_args()
     db=open_store(args.db);init(db)
-    today=date.today().isoformat()
+    from engagement import ET
+    today=datetime.now(ET).date().isoformat()
     if args.command=="prepare":
         result=[prepare(db,x["id"],x,today) for x in json.loads(Path(args.value).read_text())]
     elif args.command=="hold": result=hold(db,args.value)

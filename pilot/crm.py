@@ -112,6 +112,10 @@ def eligible(db,lid):
     lead,status=read_lead(db,lid)
     if lead["review"]["digest"]!=fingerprint({k:v for k,v in lead.items() if k!="review"}):
         raise ValueError("reverify lead")
+    from qualification import guard
+    from engagement import ET
+    from datetime import datetime
+    guard(db,lid,lead,datetime.now(ET).date().isoformat())
     if status in ("hold","suppressed") or blocked(db,lead): raise ValueError("lead blocked")
     for raw, in db.execute("SELECT content FROM proposals WHERE lead_id=?",(lid,)):
         if db.execute("SELECT 1 FROM suppressed WHERE lower(trim(identity))=?",

@@ -180,3 +180,30 @@ python integration.py private --decisions private/Riley-internal-reviews.json
 - review_bridge.times needs a recorded demo request and a fresh merged calendar snapshot. review_bridge.payment needs an audited payment-pending opportunity, exact quote, sandbox account and reduced Stripe evidence. See test_settlement.sample for synthetic shapes. A provider must authenticate the event and independently retrieve current payment and charge details before any real reconciliation. No listener or actual verification exists here.
 - review_receipts_v1 stores redacted event fingerprints. sandbox_matches_v1 deduplicates sandbox evidence only. Hold alerts are local text previews. No channel, recipient, live voice agent, billing transport or public site is configured.
 - Recheck current suppression before any future external action. Never upload private HTML, databases, connector responses or tokens to source control. Use a fresh isolated database for tests. Roll back the code only, preserving every suppression, receipt and review. Reconcile conflicting receipts before resuming.
+
+## Section 6 • Qualification and sales workflow
+
+Use a new private destination for each run. This is a daily internal screen for first outreach. The source ledger keeps its separate job of recording active deals, replies, opt-outs and other operational changes. A checkpoint contains a copy of the complete local database. Protect it accordingly. Never replace newer working records with this snapshot.
+
+```sh
+umask 077
+python qualification.py private/sales2.sqlite private/qualified.sqlite private/reviews.json > private/report6.json
+python shortlist.py private/report6.json private/questions.json private/shortlist.html
+python -m unittest discover
+```
+
+### Inputs and trust
+
+- Supply one to 50 businesses from the local leads and discovery queue, counting a promoted identity once. The initial target is 25–50 independently checked prospects. The private JSON object contains reviews and approved, plus optional signals and demo_budget. For live data the operator must recheck the original public source, number, draft inbox, CRM matches and current suppression. Use the current ET day. Never copy a prior check date forward.
+- A review contains id, source, checked, identity, phone, service, call_cta, after_hours, email, note, extra_sources, coverage and binding. The five public checks are booleans. Email is null if no inbox is under review. Coverage is staffed or unspecified. Include supporting same-domain URLs, a short factual note and qualification.bind(lead, inbox) computed on the exact stored record and pending inbox. Unknowns get zero points. Treat staffed answering as an overflow question only.
+- The trusted approved input is the intersection of previously approved scope and fresh CRM matches, with exact name, domain and string id. The software cannot verify who signed off on an input or authenticate evidence pointers. Check the live account separately. Never infer consent from CRM presence or an empty mail search.
+- Each direct signal uses the exact signal, kind and reference fields shown in test_qualification.Screening.signal. A reviewed intake gap adds 15, confirmed access to the buyer adds 10 and confirmed budget adds 10. Use distinct evidence references and reviewers, bind to the current public review and expire evidence after 30 days. Only use the demo_budget list for IDs with an approved internal demo allocation. No spending capability is present.
+- questions.json maps company names in the desired review order to private discovery questions. These questions are separate from approved copy. The board contains public source links and no contact controls. Deleting or changing a draft invalidates its review.
+
+### Handoffs and recovery
+
+Scores start with a 65-point public screen. A verified trade service contributes 20 as an inbound-value proxy and 10 for product fit. A verified call prompt contributes 20 and an after-hours statement contributes 15. No claim of revenue, lost calls or budget follows from these proxies. 80–100 enters demo review when budgeted, 65–79 enters copy review, 45–64 stays in research and below 45 is rejected. Both review paths require pilot scope and a checked pending draft. Suppression, source conflicts, changed records, prior holds and existing opportunities take priority over ranking. Resolve holds manually and recheck current sources. Never use a historical database to bypass suppression.
+
+Screened copies enforce the daily check in campaign, draft preparation, review and CRM eligibility. Use the original operational database to collect new research or reconcile live changes and rescreen before relying on any prior decision. A fresh copy replaces only the cloned daily screening table. The original stays intact. Independent audits, human approval, a verified sender, an opt-out mechanism and current contact checks are still required before external action. There is no outbound operation in the board.
+
+funnel.summary counts distinct historical positive replies, scheduled demos and held demos in the local sales journal. Research-only candidates are outside this denominator. funnel.financials accepts independently vetted aggregate amounts in cents for the same period. It calculates acquisition cost per new paid customer, gross margin and opening-cohort churn. Missing amounts and undefined ratios remain unknown. Pending stages and sandbox payments cannot confirm any cash.

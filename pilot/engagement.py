@@ -140,6 +140,8 @@ def campaign(db, today):
                 continue
             report = _source(db, lid, today)
             lead = report["lead"]
+            from qualification import guard
+            guard(db,lid,lead,today,c["to"],ref)
             ids = identities(lead)
             if (report["id"] != lid or fingerprint(ids[0])[:16] != lid
                     or c["review"] != report["auditor"]["review_id"]
