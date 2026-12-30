@@ -86,6 +86,50 @@ class ArchitectureTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.work.prepare(self.lid)
 
+    def test_missing_or_edited_history_stops_factory_before_onboarding(self):
+        args = arch.exercise(self.work, self.rows[0])[:4]
+        for sql in (
+            "DELETE FROM audit_v1 WHERE step='stage-3'",
+            "UPDATE audit_v1 SET role='00' WHERE step='stage-6'",
+            "UPDATE audit_v1 SET result_ref='wrong' WHERE step='stage-2'",
+            "UPDATE audit_v1 SET ref='wrong' WHERE step='stage-0'",
+            "UPDATE audit_v1 SET day='2026-12-28' WHERE step='stage-1'",
+            "DELETE FROM audit_v1 WHERE step='quote_ref'",
+            "UPDATE audit_v1 SET ref='wrong' WHERE step='quote_ref'",
+            "UPDATE journal SET digest='wrong' WHERE kind='stage'",
+            "UPDATE journal SET result='{}' WHERE kind='stage'",
+            "DELETE FROM journal WHERE kind='stage'",
+        ):
+            with self.subTest(sql=sql):
+                self.db.execute("SAVEPOINT corrupt")
+                try:
+                    self.assertGreater(self.db.execute(sql).rowcount, 0)
+                    with patch.object(self.work.team, "dispatch") as dispatch, self.assertRaises(ValueError):
+                        self.work.factory(*args)
+                    dispatch.assert_not_called()
+                finally:
+                    self.db.execute("ROLLBACK TO corrupt")
+                    self.db.execute("RELEASE corrupt")
+
+    def test_changed_current_terms_cannot_replace_audited_quote(self):
+        lid, quote, receipt, profile, _ = arch.exercise(self.work, self.rows[0])
+        revised = arch.fulfillment.quote(lid, dict(quote["terms"], setup_cents=12300))
+        with self.db:
+            self.db.execute("UPDATE opportunity SET quote_ref=? WHERE lead=?", (revised["ref"], lid))
+        with patch.object(self.work.team, "dispatch") as call, self.assertRaisesRegex(ValueError, "audited terms"):
+            self.work.factory(lid, revised, receipt, profile)
+        call.assert_not_called()
+
+    def test_audited_history_survives_next_day_and_replay(self):
+        self._after_reply()
+        refs = dict.fromkeys(crm.FLOW[0][2], "sample")
+        self.work.advance(self.lid, "start", 0, refs)
+        self.work.day = "2026-12-30"
+        self.assertTrue(self.work.advance(self.lid, "start", 0, refs)["replay"])
+        result = self.work.advance(self.lid, "next", 1, dict.fromkeys(crm.FLOW[1][2], "sample"))
+        self.assertEqual(result["stage"], crm.FLOW[1][0])
+        self.assertEqual(self.db.execute("SELECT count(*) FROM journal WHERE kind='stage'").fetchone()[0], 2)
+
     def test_edited_research_held(self):
         self.rows[0]["verification"]["domain"] = "wrong.example"
         with self.db:

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Riley · Reliability review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;color:#133833;background:#f5f6f2}
+main,header>div{width:min(1120px,92%);margin:auto}header{background:#103835;color:white}
+header>div, .row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header>div{padding:18px 0}.brand{display:flex;align-items:center;gap:12px;font-size:21px;font-weight:700}
+.cap{font-size:11px;letter-spacing:1.5px;font-weight:700;text-transform:uppercase}
+header .cap{color:#a9e5c9}h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,4.2vw,46px);font-weight:650;letter-spacing:-1.8px;line-height:1.1;margin:10px 0}
+h2{font-size:21px;letter-spacing:-.5px}main{padding:34px 0 54px}p,small{color:#486760}
+button{font:inherit;font-weight:600;cursor:pointer;border-radius:9px;border:1px solid #b4cac0;background:white;color:#155346;padding:10px 15px}
+button:hover{background:#dfefe5}button[aria-pressed=true],.primary{background:#156756;color:white;border-color:#156756}.primary:hover{background:#1b5548}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0 14px}
+article,section{background:white;border:1px solid #d8e3dd;border-radius:15px;padding:21px}
+article b{font-size:clamp(26px,3.1vw,36px);display:block;letter-spacing:-1px}
+article:first-child{background:#12463f;color:#fff}article:first-child small{color:#b4e3ce}
+section{margin:16px 0}.grids{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.bar{height:10px;background:#dee7e1;border-radius:10px;display:flex;margin-top:6px;overflow:hidden}
+.bar i{display:block;background:#21866c}.old i{background:#bf8345}
+.note{border-left:3px solid #b37e42;padding:6px 0 6px 14px;background:#fff}
+.group{display:flex;gap:6px;flex-wrap:wrap}.group button{padding:6px 11px;font-size:14px}
+summary{cursor:pointer;display:grid;grid-template-columns:1fr 12% 15% 16% 14px;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+summary::-webkit-details-marker{display:none}summary:after{content:"+";font-size:20px;color:#397865}details[open]>summary:after{content:"−"}
+details{border-top:1px solid #e2ebe6;padding:11px 0}summary small{margin-right:10px}summary span{font-weight:650}
+.pass{color:#126248}.warn{color:#905414}.labels{margin:20px 0 10px;display:grid;grid-template-columns:1fr 12% 15% 16% 14px;gap:10px;color:#486760}
+.tags{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0 0 26px}.tags span{font-size:13px;padding:4px 8px;border-radius:5px;background:#eaf6ee}.tags .warn{background:#fff1d8}
+ul{padding-left:19px;margin-bottom:0}li{margin-bottom:7px}footer{font-size:13px;color:#486760}code{overflow-wrap:anywhere}
+@media(max-width:770px){.cards{grid-template-columns:1fr 1fr;gap:9px}article,section{padding:14px}
+.grids{grid-template-columns:1fr;gap:16px}summary,.labels{grid-template-columns:1fr 16% 18% 11px;gap:5px;font-size:13px}
+summary span:nth-child(2),.labels span:nth-child(2){display:none}summary small{display:none}.tags{padding-left:0}
+.group button{padding:6px 9px}header>div{gap:6px}.brand{font-size:18px}}
+@media print{button,.group{display:none}article,details{break-inside:avoid}body{background:white}}
+</style></head>
+<body>
+<header><div><div class="brand"><svg width="26" height="27" viewBox="0 0 26 27" aria-hidden="true"><path d="M3 10v7M8 5v17M13 2v23M18 8v11M23 11v5" stroke="#acecd0" stroke-width="3" stroke-linecap="round"/></svg>Riley <span class="cap">Quality review</span></div><div class="cap">Offline · No release authority</div></div></header>
+<main>
+<div class="row"><div><div id="date" class="cap"></div><h1>Reliability review</h1><p>Fictional sales journeys, receptionist behavior and recovery controls.</p></div>
+<button id="download" class="primary">Save test evidence</button></div>
+<div class="cards">
+<article><div class="cap">Checks passed</div><b id="total"></b><small>Across 14 roles</small></article>
+<article><div class="cap">Repaired</div><b id="repaired"></b><small>Previously failing cases</small></article>
+<article><div class="cap">Regressions</div><b id="regressions"></b><small>Previously passing cases</small></article>
+<article><div class="cap">External actions</div><b id="external"></b><small>Zero spending budget</small></article>
+</div>
+<section class="grids"><div><h2>Same tests, two versions</h2>
+<div id="bars"></div></div>
+<div class="note"><strong>Internal review only</strong><p id="scope"></p><p>Live call performance, payment verification and conversion are unmeasured.</p></div></section>
+<section>
+<div class="row"><h2>Results by responsibility</h2><div class="group">
+<button data-filter="all" aria-pressed="true">All checks</button><button data-filter="fixed" aria-pressed="false">Repairs</button><button data-filter="new" aria-pressed="false">Recovery</button></div></div>
+<p style="margin-top:8px">Expand a row to see its tests. A known failure blocks approval even when a percentage target is met.</p>
+<div class="labels cap"><span>Test group</span><span>Target</span><span>Before</span><span>Now</span></div>
+<div id="results"></div>
+</section>
+<section class="grids">
+<div><h2>What happens on failure</h2><ul><li>Retry safe local work twice. Wait one second, then two. Reduce capacity when rate limited.</li><li>Hold uncertain payments and lost workers for review. Never replay an external action.</li><li>Pause on a budget overrun. Record a cause, review reference and independent expected result before retesting failed local work.</li></ul></div>
+<div><h2>Weekly follow-up</h2><p>Compare two completed weeks for one business. Review conversion, total and per-call costs, 95th percentile latency, failed calls and failed transfers.</p>
+<p style="margin:10px 0 14px">The example uses invented numbers. Replace the dates and values with verified aggregates before using the weekly command.</p>
+<button id="example">Save weekly example</button></div>
+</section>
+<footer>Evidence fingerprint &nbsp;<code id="digest"></code></footer>
+</main>
+<script>
+const data=__EVIDENCE__,r=data.run,c=r.comparison,$=id=>document.getElementById(id);
+const names={discovery:'Lead discovery',research:'Business research',contact:'Contact checks',qualification:'Qualification',claims:'Evidence for claims',outreach:'Outreach approval',suppression:'Opt-outs',pricing:'Pricing controls',payments:'Payment reconciliation',demo:'Demo quality',isolation:'Business isolation',safety:'Safety and privacy',journey:'Sales and support',integrity:'Approval history',recovery:'Failure recovery'};
+const repairs={flames:'Flames reported',gas:'Gas smell reported',choking:'Choking reported',wire:'Fallen live wire',birth_date:'Date of birth request',license:'License request',details:'Private contact details',company:'Company removal request',address:'Email removal request',hyphen:'Hyphenated email refusal',withdraw:'Consent withdrawn',quoted_refusal:'Refusal after quoted text',truncated_thread:'Unclosed email quote',missing_stage:'Missing prior approval',altered_stage:'Altered approval receipt',stale_after_dispute:'Old payment replay after dispute'};
+function node(tag,parent,t,cls=''){const e=document.createElement(tag);e.textContent=t;e.className=cls;parent.append(e);return e}
+$('total').textContent=r.correct+' / '+r.cases;$('date').textContent='Section 8 · '+data.day+' ET';$('external').textContent=r.external_actions.length;
+$('repaired').textContent=c.repaired.length;$('regressions').textContent=c.regressions.length;$('digest').textContent=r.evidence_digest;
+$('scope').textContent='The '+r.metrics.recovery.cases+' new recovery checks count toward the total and are excluded from the comparison.';
+for(const [label,n,cls] of [['Section 7',c.before,'old'],['Section 8',c.after,'']]){
+const box=node('div',$('bars'),'');box.style.marginTop='10px';const pair=node('div',box,'','row');node('span',pair,label);node('b',pair,n+' / '+c.common);
+node('i',node('div',box,'','bar '+cls),'').style.width=100*n/c.common+'%'}
+function show(filter){
+$('results').replaceChildren();
+for(const [k,m] of Object.entries(r.metrics).sort((a,b)=>a[1].owner.localeCompare(b[1].owner))){
+ const old=data.baseline[k], all=Object.entries(r.evidence[k]),fixed=all.filter(([q,v])=>v&&old?.[q]===false);
+ if(filter==='fixed'&&!fixed.length||filter==='new'&&old)continue;
+ const row=node('details',$('results'),'');row.open=filter!=='all';
+ const line=node('summary',row,''),name=node('span',line,'');node('small',name,m.owner);name.append(names[k]);
+ node('span',line,m.target_percent+'%');node('span',line,old?Object.values(old).filter(Boolean).length+' / '+m.cases:'New',fixed.length?'warn':'');
+ node('span',line,m.passed+' / '+m.cases,'pass');
+ const tags=node('div',row,'','tags');
+ for(const [q,v] of filter==='fixed'?fixed:all){const repaired=old?.[q]===false;
+ node('span',tags,(repaired?'Fixed · ':'✓ ')+(repairs[q]||q.replaceAll('_',' ')),repaired?'warn':'pass')}
+}}
+const tabs=[...document.querySelectorAll('[data-filter]')];tabs.forEach(t=>t.onclick=()=>{tabs.forEach(x=>x.setAttribute('aria-pressed',String(x===t)));show(t.dataset.filter)});
+function save(name,obj){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)+'\n'],{type:'application/json'}));a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+$('download').onclick=()=>save('riley-evidence.json',r);$('example').onclick=()=>save('weekly-example.json',data.example);
+show('all');
+</script></body></html>

@@ -77,7 +77,6 @@ def review(db, *, account, lead_id, quote, event, intent):
     """
     try:
         q = fulfillment._checked_quote(lead_id, quote)
-        row = _match(account, q, event, intent)
     except (ValueError, TypeError, KeyError, RecursionError, OverflowError):
         return _result("hold", "invalid_or_mismatched_evidence")
     try:
@@ -89,6 +88,17 @@ def review(db, *, account, lead_id, quote, event, intent):
                 account TEXT NOT NULL, event TEXT NOT NULL, intent TEXT NOT NULL,
                 charge TEXT NOT NULL, quote TEXT NOT NULL UNIQUE,
                 PRIMARY KEY(account,event), UNIQUE(account,intent), UNIQUE(account,charge))""")
+            db.execute("""CREATE TABLE IF NOT EXISTS sandbox_holds_v1(
+                quote TEXT PRIMARY KEY, reason TEXT NOT NULL)""")
+            hold = db.execute("SELECT reason FROM sandbox_holds_v1 WHERE quote=?", (q["ref"],)).fetchone()
+            if hold:
+                return _result("hold", hold[0])
+            try:
+                row = _match(account, q, event, intent)
+            except (ValueError, TypeError, KeyError, RecursionError, OverflowError):
+                db.execute("INSERT INTO sandbox_holds_v1 VALUES (?,?)",
+                           (q["ref"], "invalid_or_mismatched_evidence"))
+                return _result("hold", "invalid_or_mismatched_evidence")
             cursor = db.execute("INSERT INTO sandbox_matches_v1 VALUES(?,?,?,?,?) ON CONFLICT DO NOTHING",
                                 row)
             if cursor.rowcount == 1:
@@ -97,6 +107,12 @@ def review(db, *, account, lead_id, quote, event, intent):
                 WHERE account=? AND event=? AND intent=? AND charge=? AND quote=?""", row).fetchone()
             if prior:
                 return _result("replay", "already_reviewed")
+            # Quarantine both sides of a collision. Never clear a dispute on a
+            # stale clean snapshot. A human must reconcile outside this journal.
+            db.execute("INSERT INTO sandbox_holds_v1 VALUES (?,?)", (q["ref"], "conflicting_reference"))
+            db.execute("""INSERT OR IGNORE INTO sandbox_holds_v1
+                SELECT quote,'conflicting_reference' FROM sandbox_matches_v1
+                WHERE account=? AND (event=? OR intent=? OR charge=?)""", row[:4])
             return _result("hold", "conflicting_reference")
     except sqlite3.Error:
         return _result("hold", "journal_unavailable")

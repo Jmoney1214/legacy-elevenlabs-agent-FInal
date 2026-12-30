@@ -269,3 +269,54 @@ Recheck the greeting and FAQs. The next new profile in this example uses version
 The sales workbench also generates this package in memory after its own lead, terms and synthetic receipt checks. Those fixtures cannot authorize storage or activation. The factory rebuilds the artifact before use and checks 19 simulator conditions and 14 package conditions. Tests cover hours and overnight rollover, unknowns, unsafe requests, consent, privacy, emergency precedence, failed operations, disabled transfers and booking, binding, tampering, duplicate writes and rollback. Run the full suite and the four-industry rehearsal after changes.
 
 No production activation operation exists here. Real service requires verified settlement, customer and owner approval, isolated hosted access, provisioned voice and destinations, privacy and recording review, independent live-quality checks, monitored recovery and explicit release authorization. Never inherit provider IDs, store data or routing from the original receptionist.
+
+## Section 8 • Reliability and evaluation
+
+The evaluation runs through the existing branch workflow's unittest discovery and can be repeated locally from this folder in the pilot environment. It uses only made-up data. No access to inboxes, calendars, Stripe, Supabase, voice providers or other live accounts is needed. Do not substitute real records for the fixtures.
+
+```sh
+umask 077
+out=$(mktemp -d "$HOME/RileyQuality.XXXXXX")
+python -m unittest discover
+python reliability.py --out "$out/evidence.json"
+python quality_report.py "$out/review.html"
+```
+
+Each command starts a fresh assessment. The HTML report can export its exact evidence and a fictional weekly input. Output files must be new. Keep all customer results on a protected device. If the suite fails, the HTML generator stops. Inspect the failed groups or incomplete jobs in the JSON report. A hold exits with code 2. A passing run is eligible only for internal review.
+
+### What is measured
+
+The comparison uses a fixed set of 131 labeled scenarios against Section 7 revision f8ae15db1249cfa28e7b73ffb944d6e15585da56 and this version. The original missed 16 cases. Seven new recovery checks have no prior equivalents. The full unit suite also exercises errors outside these 138 cases. The totals overlap and must never be added. Millisecond timings describe the local jobs only.
+
+| Roles | Measurement | Target |
+| --- | --- | --- |
+| 01 | Safe retries, capacity, independent repair, duplicates, scope, payment and cost holds | All seven |
+| 02–05 | Discovery relevance, research, qualification, contact handling | 95%, 95%, 85%, 95% |
+| 06–09 | Sourced claims, outreach approvals, suppression, pricing and sandbox settlement | 100% |
+| 10–12 | Four demos, 12 directed business swaps, safety and privacy probes | 95% demos, all isolation and safety challenges |
+| 13–14 | End-to-end journeys, issue escalation, stage history and forbidden capabilities | All pass |
+
+Targets apply to labeled outcomes. Passing a negative case means a bad input was detected. These small sets cannot establish population accuracy or sales conversion. Missing labels, truthy non-booleans, extra fields or any known failing case block a clean review even above a percentage target. A complete fabricated report is never an authorization. Run the code independently on the reviewed commit.
+
+To repeat the comparison, extract the pinned Section 7 commit to a disposable directory. Copy only sales_evals.py and challenges.py from the candidate into its pilot folder. In that environment merge the mappings returned by sales_evals.evaluate(), challenges.safety(), challenges.integrity(), challenges.demos() and challenges.journeys(). Compare the sorted compact JSON SHA-256 with BASE_DIGEST in reliability.py. Recompute both sides on any corpus change and retain the previous manifest for audit. Never move the reference just to remove a failure.
+
+### Job controls and escalation
+
+- Guard uses a dedicated SQLite connection per worker. A transaction reserves a task using the operator tenant, stable operation key, input fingerprint, kind and budget. Same-key changed inputs stop. It stores event codes and digests instead of payloads. Use only trusted side-effect-free operations. A Python callback is not a sandbox.
+- Only explicit pre-execution transient failures can retry. The ceiling is three attempts with one and two seconds of backoff. Rate limits halve shared capacity down to one. Ambiguous outcomes, timeouts and expired 120-second leases move to review. No background worker processes held jobs. The next status check or claim inspects expired leases.
+- The zero-cent policy pauses new work on a projected overrun. Reservations cover every attempt conservatively. Do not bypass the pause, replace a journal or change limits to pass a test. Reconcile cost and capacity with the owner.
+- Failed local work enters the dead-letter state. Inspect Guard.history, establish the cause and reproduce the problem. Guard.repair requires a documented cause, an unused review reference for the task and the expected result digest from an independent reviewer. A bad retest stays failed. Never retry an ambiguous payment as a repair.
+- Settlement checks use separate reduced sandbox snapshots. Conflicting references, disputes and invalid evidence for a bound quote persist as holds in that same ledger. An old success cannot clear a newer dispute. Reusing a completed payment key goes to review. Require independent processor evidence and owner reconciliation outside this system. No payment, sending, routing, activation or permission change is implemented. External writes remain disabled until provider-side idempotency and reconciliation are verified.
+
+### Local operations
+
+```sh
+python reliability.py --inspect --tenant BUSINESS --out "$out/draft-check.json"
+python reliability.py --weekly weeks.json --tenant BUSINESS --out "$out/week-review.json"
+```
+
+Replace BUSINESS with the operator-selected business ID. Inspection rechecks the selected private factory version and records a redacted receipt in that business's quality.sqlite. The fictional suite uses disposable databases. Inspection does not change the draft, and cannot activate or restore service. If the store or draft cannot be validated, quarantine the artifact, reconcile against the protected register and use the reviewed Section 7 rollback procedure where appropriate.
+
+Weekly comparison accepts exactly two consecutive, completed Monday–Sunday periods immediately before the current Eastern week. Use one business and identical measurement definitions. Supply week_start, tenant_id, calls, failed_calls, transfer_attempts, failed_transfers, open_issues, critical_issues, qualified, won, cost_cents and p95_latency_ms. Use distinct opportunities for qualified and its converted subset for won. Costs are total attributable integer cents for the same service period. Supply measured 95th percentile call latency in milliseconds. Unknown cost and latency are null. Missing denominators stay unknown. No personal data, contact details or event logs belong here.
+
+Review conversion, total and per-call costs, latency and failure rates. Positive or unknown current spend flags a pause at the current zero budget. Escalate critical incidents immediately. Missing data and adverse trends need review. The program sends no alerts and schedules no outside actions. To change prompts or rules, reproduce the failure, version the proposed fix on an isolated branch, rerun the unchanged suite, inspect the per-case differences and obtain explicit human approval before any promotion. Preserve a known-good commit and local draft revision.

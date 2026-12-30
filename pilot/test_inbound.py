@@ -44,6 +44,28 @@ class InboxTest(unittest.TestCase):
         self.assertEqual(result["label"],"pricing")
         self.assertEqual(result["external_actions"],[])
 
+    def test_outlook_refusal_after_nested_quotes(self):
+        self.o["body"]["content"] = ("<p>Show me a demo</p><blockquote><blockquote>Old text</blockquote>"
+                                     "Quoted reply</blockquote><p>Unsubscribe</p>")
+        r = ingest(self.team,"outlook",self.mailbox,self.o,[dict(self.ok,provider="outlook")])
+        self.assertEqual(r["state"], "suppressed")
+
+    def test_new_refusal_below_plain_text_quote(self):
+        self.g["payload"]["body"]["content"] = "Demo?\n> Original\n>> Older\nUnsubscribe"
+        self.assertEqual(self.gmail()["state"], "suppressed")
+
+    def test_quoted_refusal_does_not_override_new_reply(self):
+        self.g["payload"]["body"]["content"] = "Show me a demo\n> Unsubscribe"
+        self.assertEqual(self.gmail()["label"], "demo")
+
+    def test_gmail_refusal_after_div_and_malformed_quote(self):
+        payload = self.g["payload"]
+        payload["mime_type"] = "text/html"
+        payload["body"]["content"] = 'Demo?<div class="gmail_quote"><div>prior</div>'
+        self.assertEqual(self.gmail()["state"], "quarantine")
+        payload["body"]["content"] += "</div>Take our company off your list"
+        self.assertEqual(self.gmail()["state"], "suppressed")
+
     def test_reject_unverified(self):
         before=self.db.total_changes
         for key in self.ok:

@@ -107,14 +107,40 @@ class Workbench:
         self._record(r, "08", "tentative", result)
         return result
 
+    def _proof(self, report, role, step, result):
+        """Recompute the audit receipt using its original day, including cross-day replays."""
+        lid, source = report["id"], report["auditor"]["review_id"]
+        output = sales.fingerprint(result)
+        rows = self.db.execute(
+            "SELECT ref,day FROM audit_v1 WHERE lead=? AND role=? AND step=? AND source_ref=? AND result_ref=?",
+            (lid, role, step, source, output)).fetchall()
+        require(rows and all(isinstance(day, str) and day <= self.day and
+                             ref == sales.fingerprint(["audit-v1", lid, role, step, day, source, output])
+                             for ref, day in rows),
+                "missing audited quote" if step == "quote_ref" else "missing audited milestone")
+
     def _previous(self, report, index):
-        """Do not adopt milestones created outside the audited workflow."""
-        if index == 0:
-            return
-        require(self.db.execute(
-            "SELECT 1 FROM audit_v1 WHERE lead=? AND step=? AND source_ref=?",
-            (report["id"], "stage-" + str(index-1), report["auditor"]["review_id"])
-        ).fetchone(), "missing audited milestone")
+        """Validate the entire required stage prefix against the separate CRM journal."""
+        lid = report["id"]
+        stages = self.db.execute(
+            "SELECT digest,result FROM journal WHERE lead=? AND kind='stage' ORDER BY seq LIMIT ?",
+            (lid, index)).fetchall()
+        require(len(stages) == index, "missing stage journal")
+        quote = None
+        for i, (digest, raw) in enumerate(stages):
+            result = json.loads(raw, object_pairs_hook=engagement._unique)
+            name, _, fields, action = crm.FLOW[i]
+            refs = result.get("evidence") if isinstance(result, dict) else None
+            require(isinstance(refs, dict) and set(refs) == set(fields)
+                    and result == dict(stage=name, next=action, evidence=refs, external_actions=[])
+                    and digest == sales.fingerprint([lid, "stage", [i, refs]]), "invalid stage journal")
+            self._proof(report, "08" if i < 4 else "09", "stage-" + str(i), result)
+            if i == 4:
+                quote = refs["approved_quote"]
+                self._proof(report, "09", "quote_ref", quote)
+            if i > 4:
+                require(refs["approved_quote"] == quote, "stage quote changed")
+        return quote
 
     def advance(self, lid, key, index, refs):
         r = self._review(lid)
@@ -127,11 +153,7 @@ class Workbench:
         else:
             oversight.stage(self.db, lid, index, refs)
             if index == 4:
-                require(self.db.execute(
-                    "SELECT 1 FROM audit_v1 WHERE lead=? AND step='quote_ref' "
-                    "AND result_ref=? AND source_ref=?",
-                    (lid, sales.fingerprint(refs["approved_quote"]), r["auditor"]["review_id"])
-                ).fetchone(), "missing audited quote")
+                self._proof(r, "09", "quote_ref", refs["approved_quote"])
             if index >= 2:
                 self.prepare(lid)
         result = self.team.dispatch(dict(role="crm", args=dict(lid=lid, key=key, stage=index, refs=refs)))
@@ -151,7 +173,8 @@ class Workbench:
 
     def factory(self, lid, quote, receipt, profile):
         r = self._review(lid)
-        self._previous(r, 7)
+        approved = self._previous(r, 7)
+        require(type(quote) is dict and quote.get("ref") == approved, "quote differs from audited terms")
         p = oversight.profile_for(lid, r["lead"], profile)
         candidate = self.team.dispatch(dict(role="onboarding", args=dict(
             lead_id=lid, quote=quote, receipt=receipt, profile=p)))

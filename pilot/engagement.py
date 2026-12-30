@@ -22,12 +22,14 @@ def classify(text):
     q = "".join(c for c in q if unicodedata.category(c) != "Cf")
     q = re.sub(r"['’‘`]", "", q)
     q = " ".join(re.findall(r"\w+", q.replace("_", " ")))
+    q = re.sub(r"\be mails?\b", "email", q)
 
     def has(pattern):
         return bool(re.search(r"\b(?:" + pattern + r")\b", q))
 
     if has(r"stop|unsubscrib(?:e|ed|ing)|opt ?out|remove (?:me|us|my|our|this)|"
-           r"take (?:me|us|my number|our number|this address) off|leave (?:us|me) alone|"
+           r"take (?:me|us|(?:my|our|this|the) (?:number|company|business|email(?: address)?|address)) off|"
+           r"no longer (?:wish|want|agree|consent) to (?:receive|be contacted|hear)|leave (?:us|me) alone|"
            r"do not contact|dont contact|no (?:further |more )?(?:contact|emails?|calls?|texts?|messages?|solicitations?)|"
            r"(?:do not|dont|never|quit) (?:ever |again |please )?(?:send|message|reach out|call|text|email|contact|solicit|follow up)|"
            r"(?:delete|erase) (?:me|my|our|this|us)|cease (?:contact|communication)|not interested|wrong (?:number|address)|"

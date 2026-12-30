@@ -28,19 +28,26 @@ class _Text(HTMLParser):
     def __init__(self):
         super().__init__()
         self.chunks = []
-        self.in_quote = False
+        self.quotes = []
 
     def handle_starttag(self, tag, attrs):
-        if tag == "blockquote" or any(
+        # End the exclusion at the matching closing tag. Otherwise a refusal
+        # after quoted history can be hidden behind an earlier positive reply.
+        if tag == "blockquote" or (self.quotes and tag == self.quotes[-1]) or any(
             k in ("class", "id") and ("gmail_quote" in (v or "") or "divRplyFwdMsg" in (v or ""))
             for k, v in attrs
         ):
-            self.in_quote = True
+            self.quotes.append(tag)
         if tag in ("div", "p", "br", "li"):
             self.chunks.append("\n")
 
+    def handle_endtag(self, tag):
+        if self.quotes and self.quotes[-1] == tag:
+            self.quotes.pop()
+            self.chunks.append("\n")
+
     def handle_data(self, data):
-        if not self.in_quote:
+        if not self.quotes:
             self.chunks.append(data)
 
 
@@ -49,8 +56,16 @@ def _body(raw, html=False):
         parser = _Text()
         parser.feed(raw)
         parser.close()
+        if parser.quotes:
+            raise ValueError("Ambiguous quoted thread")
         raw = "".join(parser.chunks)
-    return re.split(r"(?im)^\s*(?:>+|on .+ wrote:|[-]+\s*original message|from:\s+.+@)", raw, 1)[0].strip()
+    body = re.split(r"(?im)^\s*(?:on .+ wrote:|[-]+\s*original message|from:\s+.+@)", raw, 1)[0]
+    # A refusal below inline quotes wins. A positive reply below a quote
+    # cannot, by itself, qualify a prospect.
+    visible = "\n".join(line for line in body.splitlines() if not line.lstrip().startswith(">"))
+    if classify(visible) in ("opt_out", "negative"):
+        return visible.strip()
+    return re.split(r"(?m)^\s*>+", body, 1)[0].strip()
 
 
 def _gmail_parts(p, depth=0):

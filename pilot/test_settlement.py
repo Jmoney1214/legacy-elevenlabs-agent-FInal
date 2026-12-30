@@ -28,6 +28,25 @@ class SettlementTests(unittest.TestCase):
         self.db = sqlite3.connect(":memory:")
         self.addCleanup(self.db.close)
 
+    def ledger_counts(self, matches, holds):
+        self.assertEqual(self.db.execute("SELECT count(*) FROM sandbox_matches_v1").fetchone(), (matches,))
+        self.assertEqual(self.db.execute("SELECT count(*) FROM sandbox_holds_v1").fetchone(), (holds,))
+
+    def test_dispute_survives_reopen(self):
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as folder:
+            path = folder + "/journal.sqlite"
+            self.db = sqlite3.connect(path)
+            self.expect(sample(), "sandbox_match")
+            changed = sample()
+            changed["intent"]["latest_charge"]["disputed"] = True
+            self.expect(changed, "hold")
+            self.db.close()
+            self.db = sqlite3.connect(path)
+            self.addCleanup(self.db.close)
+            self.expect(sample(), "hold")
+            self.ledger_counts(1, 1)
+
     def expect(self, args, status):
         result = settlement.review(self.db, **args)
         self.assertEqual(result["status"], status, result)
@@ -43,7 +62,7 @@ class SettlementTests(unittest.TestCase):
         second = sample()
         second["event"]["id"] = "evt_duplicate"
         self.assertEqual(self.expect(second, "hold"), "conflicting_reference")
-        self.assertEqual(self.db.total_changes, 1)
+        self.ledger_counts(1, 1)
 
     def test_event_collision_or_different_payment_for_same_quote(self):
         self.expect(sample(), "sandbox_match")
@@ -54,16 +73,24 @@ class SettlementTests(unittest.TestCase):
         self.assertEqual(self.expect(args, "hold"), "conflicting_reference")
         args["event"]["id"] = "evt_other"
         self.assertEqual(self.expect(args, "hold"), "conflicting_reference")
-        self.assertEqual(self.db.total_changes, 1)
+        self.ledger_counts(1, 1)
+
+    def fresh(self):
+        # Each adverse projection must be independently checked, never masked by a prior hold.
+        self.db.close()
+        self.db = sqlite3.connect(":memory:")
+        self.addCleanup(self.db.close)
 
     def test_wrong_account_currency_event_and_mode(self):
         for field in ("event", "intent"):
             for change in ({"account":"acct_elsewhere"},{"livemode":True},{"livemode":0}):
+                self.fresh()
                 args = sample()
                 args[field].update(change)
                 self.expect(args, "hold")
         for change in ({"type":"payment_intent.processing"}, {"id":"evt_bad/path"},
                        {"data":None}, {"customer":"unexpected"}):
+            self.fresh()
             args = sample()
             args["event"].update(change)
             self.expect(args, "hold")
@@ -74,6 +101,7 @@ class SettlementTests(unittest.TestCase):
                        {"currency":"eur"}, {"status":"requires_capture"}, {"metadata":{}},
                        {"livemode":True}, {"id":"pi_wrong"}, {"latest_charge":None}):
             for key in ("event", "intent"):
+                self.fresh()
                 args = sample()
                 target = args[key] if key == "intent" else args["event"]["data"]["object"]
                 target.update(change)
@@ -82,7 +110,7 @@ class SettlementTests(unittest.TestCase):
         args["quote"]["setup_due_cents"] = 1
         self.expect(args, "hold")
         self.expect(dict(sample(), lead_id="fixture-other"),"hold")
-        self.assertEqual(self.db.total_changes, 0)
+        self.ledger_counts(0, 1)
 
     def test_refund_dispute_and_capture_checked_even_on_replay(self):
         self.expect(sample(), "sandbox_match")
@@ -90,10 +118,12 @@ class SettlementTests(unittest.TestCase):
                        {"disputed":True}, {"amount_captured":9000}, {"paid":False},
                        {"captured":False}, {"status":"pending"}, {"payment_intent":"pi_other"},
                        {"id":"ch_elsewhere"}, {"livemode":True}):
+            self.fresh()
+            self.expect(sample(), "sandbox_match")
             args = sample()
             args["intent"]["latest_charge"].update(change)
             self.expect(args, "hold")
-        self.assertEqual(self.db.total_changes, 1)
+        self.ledger_counts(1, 1)
 
     def test_storage_failure_and_transaction_boundaries(self):
         self.db.execute("BEGIN")
