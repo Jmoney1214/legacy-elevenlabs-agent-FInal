@@ -1,0 +1,27 @@
+name: Sales pilot offline checks
+on:
+  push:
+    branches: [build/reusable-receptionist-sales]
+    paths: ['pilot/**', '.github/workflows/sales-pilot.yml']
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: pilot
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Create isolated environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/pilot"
+          "$RUNNER_TEMP/pilot/bin/python" -m pip install -r requirements.txt
+          echo "$RUNNER_TEMP/pilot/bin" >> "$GITHUB_PATH"
+      - name: Run fictional sales checks
+        run: |
+          python -m unittest discover
+          python architecture.py rehearse

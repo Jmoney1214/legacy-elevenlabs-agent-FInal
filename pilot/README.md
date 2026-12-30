@@ -155,3 +155,28 @@ Use Workbench for the audited path. The older local commands remain available fo
 Each local audit receipt binds the lead, source review, role, step, day and output fingerprint. SQLite is a trusted single-operator workspace. These records do not authenticate a human or prove settlement. Research expires after 30 days. The combined account rehearsal rechecks that evidence. For separate offline issue analysis use success.assess with two completed weekly snapshots from an approved source. Monitoring is manual.
 
 On an exception, stop that lead. Preserve suppression, exceptions, journal and audit records. Recheck original evidence and resolve any missing audit record before continuing. Only research retries transient failures automatically, with at most three attempts. Repeat unchanged requests with the same event ID. Reconcile a partial write manually. To roll back, restore the prior code revision and retain the latest database and opt-outs. The added audit_v1 table is additive. Rerun all tests and compare the same offline cohorts before promoting changes. Require owner approval for any release, paid operation or outside communication.
+
+## Section 5 • Connector snapshots and persistent review state
+
+One trusted operator uses a private directory. Run from pilot with the Python environment active. No scheduled polling or transport is installed. A single operator can use the connected apps to collect approved read-only snapshots. Never paste credentials into these files. The source of truth for suppression and drafts remains sales2.sqlite. Keep that database, review5.sqlite and pending decisions together. Prefer a SQLite backup over copying an open database.
+
+### Connect the private desk
+
+1. Use the existing private company allowlist, scenarios and dated phase3.json described above. The old single-calendar field is ignored. Use the independently approved pipeline snapshot as approved-pipeline.json. Verify its original stage probabilities separately when HubSpot does not return them.
+2. In hub5.json supply accountId from HubSpot user details, companies from get_crm_objects.objects for the approved IDs with name and domain, properties from get_properties.results for pipeline and dealstage with options and captured_at as an offset-aware timestamp at collection. The desk checks account URLs, IDs, names, domains and ordered stage identifiers and labels. It requires a current ET day, approved scope and matching private drafts. Refresh all sources after a hold or change. No HubSpot writes.
+3. Build optional busy5.json with availability.collect using one primary Google and two distinct Outlook availability views, identical start/end and 15-minute buckets. Do not include event titles or attendees. Missing or expired input removes times. Snapshot options expire after 15 minutes, require fresh review and do not imply a demo request.
+4. Run the commands below. Use a new output path. Review locally. Keep notes free of sensitive data. Exports record preferences only. The importer rechecks the current queue, day, batch, exact record and allowed decision. Import only an operator-reviewed file from the same desk. A replay is harmless. A conflict stops the whole import for review. A desk hold is an internal decision, not an opt-out. Respect all holds separately. Never convert a review into send permission.
+
+```sh
+umask 077
+python integration.py private --output private/review-5.html
+python integration.py private --decisions private/Riley-internal-reviews.json
+```
+
+### Service boundaries
+
+- Research uses the existing schedule and discovery intake. No secondary schedule or paid model. The team records role, parent, dependencies, scope, retries and output in tasks. Fingerprints bind results to reviewed evidence. Stage only the redacted summaries described in [storage](storage/README.md).
+- Create an architecture.Workbench on a protected local pilot database for approved internal processing. review_bridge.mail takes that workbench, provider, verified mailbox and a full inbound message. Refusals suppress matching identities. Other messages stay quarantined because no sending authority exists. Reconcile holds manually before further work.
+- review_bridge.times needs a recorded demo request and a fresh merged calendar snapshot. review_bridge.payment needs an audited payment-pending opportunity, exact quote, sandbox account and reduced Stripe evidence. See test_settlement.sample for synthetic shapes. A provider must authenticate the event and independently retrieve current payment and charge details before any real reconciliation. No listener or actual verification exists here.
+- review_receipts_v1 stores redacted event fingerprints. sandbox_matches_v1 deduplicates sandbox evidence only. Hold alerts are local text previews. No channel, recipient, live voice agent, billing transport or public site is configured.
+- Recheck current suppression before any future external action. Never upload private HTML, databases, connector responses or tokens to source control. Use a fresh isolated database for tests. Roll back the code only, preserving every suppression, receipt and review. Reconcile conflicting receipts before resuming.
