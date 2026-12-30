@@ -115,3 +115,43 @@ Keep the SQLite database, configuration, records and HTML private. The desk read
 - phase3.json contains day as YYYY-MM-DD and calendar as a list of busy periods with offset-aware start and end timestamps. The dashboard shows hypothetical options based on that snapshot. Recheck before using any time. All costs and fees entered are assumptions until verified.
 
 The read-only mailbox bridge is inbound.ingest(team, provider, mailbox, message, approvals). See inbound.py for the connector shapes and trust requirements and test_inbound.py for examples. Use approved inbound records only. Unknown or ambiguous replies require review. Keep refusals and current holds regardless of the snapshot. No polling service is installed. Sender onboarding and any real delivery require separate authorization.
+
+## Section 4 • Fourteen logical roles in one private workbench
+
+Run these from pilot in the existing virtual environment. The rehearsal needs no accounts.
+The optional walkthrough command reads a local SQLite snapshot in read-only mode, copies it to memory and considers only current, eligible drafts. Its output contains private business information. A skipped record is never permission to proceed.
+
+```sh
+python architecture.py plan
+python architecture.py rehearse
+python -m unittest discover
+# Optional, using the current private review database
+python architecture.py walkthroughs --db private/sales2.sqlite
+```
+
+| Role | Implementation | Evidence or stop rule |
+| --- | --- | --- |
+| 01 Orchestrator | architecture.Workbench, team.Team, sales.run | One operator, at most 50 records and four concurrent lead workers. No paid calls. |
+| 02 Discovery | discovery.briefs and ingest | Supply dated official-site facts. Reject duplicates. The code does not browse or create another schedule. |
+| 03 Intelligence | sales.research | Validate service, source age and public business facts. Exact hours remain unknown without evidence. |
+| 04 Qualification | sales.qualify | Wait for research and verification. Preserve unknowns. Scores below 65 stay in research. |
+| 05 Verification | sales.verification and crm.eligible | Bind source, phone and reviewed evidence. Recheck current holds and blocked inboxes. |
+| 06 Personalization | sales.angle | Match the intake question to the documented trade. |
+| 07 Outreach | sales.draft, engagement.campaign | Human opener and internal copy only. No authorization to deliver. |
+| 08 Follow-up | Workbench.receive, times and advance | Honor a refusal before other processing. Route uncertain replies to review. Return tentative times only. |
+| 09 Closing | Workbench.quote and advance | Require a held demo, reviewed costs and bound quote for progression. Stop at payment pending. |
+| 10 Demo | Workbench.prepare | Tenant-bound script uses reviewed name and service, a sample question and fictional callback. No unverified operating details or voice connection. |
+| 11 Factory | Workbench.factory and fulfillment.onboarding | Exact simulated receipt and signed-off fixture, matching business and service, routes disabled. |
+| 12 QA | quality.evaluate | Recompute 19 critical checks in isolation, including off-hours, refusals, unknowns and failed writes. Hold on any missing or failed check. |
+| 13 Success | success.assess and Workbench.account | Compare two adjacent weekly aggregates for one tenant. Flag issues, declining use and unknown denominators for internal review. |
+| 14 Auditor | sales.audit and oversight | Inspect evidence, milestones, scope, tenant and QA results. Record local fingerprints. No release permission. |
+
+### Operating limits
+
+The plan describes dependencies for the forward path. A refusal can interrupt any stage. Discovery and independent review are separate inputs. Only the fictional rehearsal generates both. Use the original research commands above for reviewed batches. Research and verification run in parallel inside the LangGraph factory. External sourcing, reviewer identity, evidence pointers and cost assumptions require human verification.
+
+Use Workbench for the audited path. The older local commands remain available for standalone reviews. Do not import their milestone history as proof of an audited transition. The rehearsal in architecture.exercise is an example for fictional records only. It supplies invented CRM references, approval flags and payment data. Never call it against operational records. The workbench accepts a current demo request for its forward path. A general reply or a pricing question stays under manual review.
+
+Each local audit receipt binds the lead, source review, role, step, day and output fingerprint. SQLite is a trusted single-operator workspace. These records do not authenticate a human or prove settlement. Research expires after 30 days. The combined account rehearsal rechecks that evidence. For separate offline issue analysis use success.assess with two completed weekly snapshots from an approved source. Monitoring is manual.
+
+On an exception, stop that lead. Preserve suppression, exceptions, journal and audit records. Recheck original evidence and resolve any missing audit record before continuing. Only research retries transient failures automatically, with at most three attempts. Repeat unchanged requests with the same event ID. Reconcile a partial write manually. To roll back, restore the prior code revision and retain the latest database and opt-outs. The added audit_v1 table is additive. Rerun all tests and compare the same offline cohorts before promoting changes. Require owner approval for any release, paid operation or outside communication.
