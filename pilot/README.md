@@ -207,3 +207,65 @@ Scores start with a 65-point public screen. A verified trade service contributes
 Screened copies enforce the daily check in campaign, draft preparation, review and CRM eligibility. Use the original operational database to collect new research or reconcile live changes and rescreen before relying on any prior decision. A fresh copy replaces only the cloned daily screening table. The original stays intact. Independent audits, human approval, a verified sender, an opt-out mechanism and current contact checks are still required before external action. There is no outbound operation in the board.
 
 funnel.summary counts distinct historical positive replies, scheduled demos and held demos in the local sales journal. Research-only candidates are outside this denominator. funnel.financials accepts independently vetted aggregate amounts in cents for the same period. It calculates acquisition cost per new paid customer, gross margin and opening-cohort churn. Missing amounts and undefined ratios remain unknown. Pending stages and sandbox payments cannot confirm any cash.
+
+## Section 7 • Private receptionist factory
+
+This factory runs locally on a Mac or Linux machine with Python 3.10+ and time zone data. It uses no model calls, voice provider, service credentials or network connections. The portable kit runs on the standard library. The full sales workbench still uses the project environment.
+
+### First rehearsal
+
+Run from the pilot directory. Use a new private directory outside the repository. Both generators refuse to overwrite an existing file.
+
+```sh
+umask 077
+workspace=$(mktemp -d "$HOME/RileyReview.XXXXXX")
+python3 intake.py "$workspace/Riley-Factory.html"
+python3 factory_kit.py "$workspace/Riley-Factory-Kit.zip"
+cd "$workspace"
+unzip -q Riley-Factory-Kit.zip
+shasum -a 256 -c SHA256SUMS
+python3 Riley.pyz
+```
+
+Select a fictional business. Try a verified FAQ, hours, an unknown question and a transfer. This is a deterministic text rehearsal. It makes no calls, trains no model and records no conversation. The form shows what you type and can save the input file locally. The Python program performs the authoritative checks.
+
+### Review a business
+
+1. The operator assigns a unique business ID in a trusted register. Never use data from a caller or the form itself to select the workspace. Use one owner-only account on an encrypted device. Keep each customer file separate.
+2. Start with the blank form. Use public facts approved by the business, one opening interval per open day, local time zone, services, service area, 1–30 FAQs, urgent issues, one intake question and voice style. Closed days are null. Earlier closing means overnight. Only the symbolic office destination and request-only booking preference are supported. Both stay disabled. Do not enter customer data, names of individuals, numbers, addresses, keys, links or external instructions. Screen the business facts manually. Pattern checks cannot catch every unsafe phrase.
+3. Download the profile and choose custom in the kit. Review the complete output, including first message, knowledge, requested and effective controls and test results. Leave the save prompt blank until the business and owner have independently reviewed the same fingerprint. Keep original evidence in a separate protected register. Enter the references only after verifying both. A fingerprint detects a mismatch. The program cannot identify signers or verify payment.
+4. The kit saves one local database per business under ~/.riley-drafts. Export only the reviewed version into that business folder. Each archive contains profile.json, knowledge.json, agent.json, qa.json and release.json with SHA-256 checksums. Files contain readable facts. Never publish them, upload them to this repository or hand a combined folder to a customer.
+
+### Scripted operation
+
+Use the portable program or substitute the repository's factory.py. Run these examples in a fresh private directory with the selected profile and kit. Replace BUSINESS with the assigned ID and use a fresh filename for each review. The preparation command prints the review copy to the terminal and writes a blank review record to standard output.
+
+```sh
+umask 077
+python3 Riley.pyz prepare BUSINESS profile.json > review-v1.json
+# After independent approval, enter business_review and owner_review in the review file.
+# Each is review- followed by 4 to 40 lowercase letters, digits or hyphens.
+python3 Riley.pyz build BUSINESS profile.json review-v1.json --expected 0
+python3 Riley.pyz inspect BUSINESS
+python3 Riley.pyz ask BUSINESS 'What are your hours?'
+python3 Riley.pyz export BUSINESS
+python3 Riley.pyz history BUSINESS
+```
+
+Versions start at 1. Use the next unused version for an edit and the latest journal sequence for --expected. A repeated identical build returns the prior success without another write. Concurrent or conflicting edits, invalid review references and changed facts stop the build. A changed business name requires an operator review of the assigned workspace. Never silently move a profile to a new business.
+
+### Recovery and launch boundary
+
+A rollback selects an earlier version and keeps the full history. Inspect that version first and get an explicit rollback review. For example, to go from version 2 back to 1 at sequence 2, substitute the exact older digest and the separate approval reference.
+
+```sh
+python3 Riley.pyz inspect BUSINESS --version 1
+python3 Riley.pyz rollback BUSINESS 1 DIGEST --expected 2 --approval REVIEW
+python3 Riley.pyz history BUSINESS
+```
+
+Recheck the greeting and FAQs. The next new profile in this example uses version 3 and expected sequence 3. The journal chains checksums and compares a separate head record in the same transaction. This detects accidental corruption and a missing final event. A disk administrator can still rewrite or replace the entire store. Keep an encrypted backup and a separate review register. On a timeout, inspect history before retrying. Hold inconsistent data for manual reconciliation. Never reset the database to clear a failed check. Keep the exact kit version with each review. A code or policy change that alters the output requires migration and fresh review.
+
+The sales workbench also generates this package in memory after its own lead, terms and synthetic receipt checks. Those fixtures cannot authorize storage or activation. The factory rebuilds the artifact before use and checks 19 simulator conditions and 14 package conditions. Tests cover hours and overnight rollover, unknowns, unsafe requests, consent, privacy, emergency precedence, failed operations, disabled transfers and booking, binding, tampering, duplicate writes and rollback. Run the full suite and the four-industry rehearsal after changes.
+
+No production activation operation exists here. Real service requires verified settlement, customer and owner approval, isolated hosted access, provisioned voice and destinations, privacy and recording review, independent live-quality checks, monitored recovery and explicit release authorization. Never inherit provider IDs, store data or routing from the original receptionist.

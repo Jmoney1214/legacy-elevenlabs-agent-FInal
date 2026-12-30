@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Riley · Business profile</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#f3f5f1;color:#183d39}header{background:#103635;color:#fff}
+.wrap{width:min(1150px,93%);margin:auto}.row,.logo{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header .row{padding:17px 0}.logo{font-size:23px;font-weight:700;letter-spacing:-1px}.logo span{font-size:14px;font-weight:400;letter-spacing:0;color:#d1e7de;border-left:1px solid #567674;padding-left:13px}
+.tag{font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase;color:#acecd0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4vw,42px);letter-spacing:-1.6px;line-height:1.15;margin-bottom:9px}h2{font-size:22px;letter-spacing:-.55px}h2 span{color:#42826f;font-size:14px;letter-spacing:1px;margin-right:12px}
+h3{font-size:16px;margin-bottom:4px}p,small{color:#516863}small{display:block;font-size:13px}
+.intro{padding:33px 0 25px}.layout{display:grid;grid-template-columns:1.55fr 1fr;gap:23px;align-items:start;padding-bottom:48px}
+section,aside{background:#fff;border-radius:16px;border:1px solid #dce4de;padding:24px;min-width:0}article{min-width:0;display:grid;gap:17px}
+section>p{font-size:14px;margin-top:5px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:15px}.pair>*{min-width:0}
+label{display:block;font-weight:600;font-size:14px;margin-top:15px}label small{font-weight:400;margin-top:3px}
+input,select,textarea,button{font:inherit;color:inherit;border:1px solid #b9cbc4;background:white;border-radius:8px;max-width:100%;padding:10px 12px}
+input,select,textarea{display:block;width:100%;font-size:15px;font-weight:400;margin-top:5px;min-width:0}
+textarea{resize:vertical;line-height:1.4}button{font-weight:600;cursor:pointer}button:hover{background:#eff8f1}
+:focus-visible{outline:3px solid #da7527;outline-offset:2px}.primary{width:100%;background:#11614e;border:0;padding:13px;color:white}.primary:hover{background:#104336}
+.day{display:grid;grid-template-columns:1fr 1.1fr 1.1fr;align-items:center;gap:10px;margin-top:9px}.day label{display:flex;align-items:center;gap:8px;margin:0}
+.day input{margin:0;padding:7px}.day input[type=checkbox]{width:18px;height:18px;accent-color:#12614c}.day input:disabled{background:#f3f5f3;color:#7b8882}
+.faq{border-top:1px solid #dde5df;padding-top:12px;margin-top:16px}.faq button{padding:5px 10px;font-size:13px}.faq label{margin-top:7px}
+aside{padding:0;overflow:hidden;position:sticky;top:14px}.preview{background:#153e3a;padding:24px;color:white}
+#greeting{font:23px/1.35 Georgia,serif;color:white;margin:15px 0 19px;letter-spacing:-.25px}
+#topic{border:none;color:#183d39}#answer{border-radius:10px;background:#244e49;color:#e7f8ee;padding:13px;margin-top:9px;white-space:pre-line;max-height:154px;overflow:auto;font-size:14px}
+#answer,#greeting,code{overflow-wrap:anywhere}.preview small{margin-top:14px;color:#bee0d3}
+.handoff{padding:21px 24px}.handoff p{font-size:14px;margin-bottom:14px}.handoff small{margin-top:10px}code{display:block;background:#f2f6f3;border-radius:7px;padding:10px;margin-top:6px;font-size:13px}
+#notice{margin-top:10px;font-size:14px;color:#11614e}#notice:empty{display:none}#notice.error{color:#982b19}
+@media(max-height:740px){aside{position:static}}
+@media(max-width:820px){.layout{display:flex;flex-direction:column;gap:16px}article,aside{width:100%}aside{position:static}section,.handoff,.preview{padding:18px}.intro{padding:23px 0 18px}input,select,textarea{font-size:16px}.intro label,.intro div{width:100%}.intro label{margin-top:0}}
+@media(max-width:540px){.pair{grid-template-columns:1fr;gap:0}.logo span{display:none}.day{grid-template-columns:60px 1fr 1fr;gap:6px}.day input{padding:6px 1px;font-size:14px}h2{font-size:20px}section{padding:16px}#add{font-size:14px}}
+</style>
+</head>
+<body>
+<header><div class="wrap row"><div class="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path d="M3 12v6M9 7v16M15 3v24M21 9v12M27 13v4" fill="none" stroke="#acecd0" stroke-width="3.5" stroke-linecap="round"/></svg>Riley<span>Receptionist factory</span></div><div class="tag">Offline · Draft only</div></div></header>
+<main class="wrap">
+<div class="intro row"><div><h1>Business profile</h1><p>Use public business facts only. Leave out contact details, credentials and customer records.</p></div>
+<label>Start from<select id="sample"><option value="">Blank profile</option></select></label></div>
+<form id="profile" autocomplete="off" class="layout">
+<article>
+<section>
+<h2><span>01</span>Business details</h2>
+<label>Business name<input required id="business" maxlength="120"></label>
+<div class="pair">
+<label>Business ID<input required id="tenant_id" maxlength="48" pattern="[a-z][a-z0-9_\-]{1,47}" title="Use 2–48 lowercase letters, digits, underscores or hyphens. Start with a letter."><small>Use the ID assigned by the operator.</small></label>
+<label>Profile version<input id="version" type="number" min="1" max="1000000" required><small>Increase for each revision.</small></label>
+</div>
+<div class="pair"><label>Industry<input required id="industry" maxlength="120"></label>
+<label>Service area<input required id="service_area" maxlength="120"></label></div>
+<label>Services · one per line<textarea id="services" rows="3" required></textarea></label>
+</section>
+<section>
+<h2><span>02</span>Office hours</h2>
+<p>Check open days. An earlier closing time means the next morning.</p>
+<label>Local time zone<input required id="timezone" list="zones" maxlength="80" placeholder="America/New_York"></label>
+<datalist id="zones"></datalist>
+<div class="day"><small>Open</small><small>From</small><small>Until</small></div>
+<div id="hours"></div>
+</section>
+<section>
+<h2><span>03</span>Call handling</h2>
+<label>Voice style<select id="voice"><option value="calm">Calm</option><option value="warm">Warm</option><option value="concise">Concise</option></select></label>
+<label>First question for a service request<textarea required id="intake_question" maxlength="170" rows="2"></textarea></label>
+<small>Ask one question about a service or city. Avoid names and private details.</small>
+<label>Issues for urgent staff review · one per line<textarea required id="escalation" rows="3"></textarea></label>
+<div class="pair">
+<label>Booking preference<select id="booking"><option value="off">Off</option><option value="request_only">Request only</option></select></label>
+<label>Transfer preference<select id="transfer"><option value="off">Off</option><option value="office">Office</option></select></label>
+</div>
+<small style="margin-top:10px">These are requests for review. This demo cannot book, connect calls or dispatch help.</small>
+</section>
+<section>
+<div class="row"><h2><span>04</span>FAQs</h2><button type="button" id="add">+ Add FAQ</button></div>
+<p>Write 1–30 short answers that staff can verify.</p>
+<div id="faqs"></div>
+</section>
+</article>
+<aside>
+<div class="preview">
+<div class="row"><span class="tag">Sample call</span><span id="tone"></span></div>
+<p id="greeting"></p>
+<label for="topic">Preview a question</label><select id="topic"></select>
+<p id="answer"></p>
+<small>Text preview from your entries. No calls, messages or audio.</small>
+</div>
+<div class="handoff">
+<h3>Prepare for review</h3>
+<p>Keep the file private. Unsaved edits disappear when you close this page.</p>
+<button class="primary" type="submit" id="download">Download profile.json</button>
+<div id="notice" role="status"></div>
+<small>In Terminal, open the extracted factory kit folder. Run this command and choose <strong>custom</strong> to review your file.</small>
+<code>python3 Riley.pyz</code>
+<small>The factory checks the profile before the approval step. A download grants no permission to launch.</small>
+</div>
+</aside>
+</form>
+</main>
+<script>
+'use strict';
+const source=__INTAKE__, $=id=>document.getElementById(id);
+const days=['mon','tue','wed','thu','fri','sat','sun'], fields=['business','tenant_id','version','industry','service_area','timezone','services','voice','intake_question','escalation','booking','transfer'];
+const unsafe=new RegExp(source.unsafe,'i'), sensitive=new RegExp(source.sensitive,'i');
+const words=s=>(s.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]).join(' ');
+const lines=id=>$(id).value.split('\n').map(v=>v.trim()).filter(Boolean);
+const rows=()=>[...$('faqs').children];
+let dirty=false, current='';
+for(const p of source.examples)$('sample').add(new Option(p.industry+' · fictional',p.tenant_id));
+for(const zone of Intl.supportedValuesOf?.('timeZone')||['America/New_York','America/Chicago','America/Denver','America/Los_Angeles']) $('zones').append(new Option(zone,zone));
+for(const d of days){
+ const row=document.createElement('div'); row.className='day';
+ const label=document.createElement('label'), check=document.createElement('input');
+ check.id=d; check.type='checkbox'; label.append(check,d[0].toUpperCase()+d.slice(1)); row.append(label);
+ for(const k of ['open','close']){
+  const t=document.createElement('input');t.type='time';t.required=true;t.id=d+'-'+k;t.setAttribute('aria-label',d+' '+k);row.append(t);
+ }
+ $('hours').append(row);
+}
+function faq(q='',a=''){
+ const row=document.createElement('div');row.className='faq';
+ const bar=document.createElement('div');bar.className='row';
+ const remove=document.createElement('button');remove.type='button';remove.textContent='Remove';
+ remove.onclick=()=>{row.remove();changed()};
+ bar.append(document.createElement('strong'),remove);row.append(bar);
+ for(const [name,text,max] of [['Question',q,120],['Answer',a,280]]){
+  const label=document.createElement('label'),field=document.createElement(max===120?'input':'textarea');
+  field.value=text;field.maxLength=max;field.required=true;label.append(name,field);row.append(label);
+ }
+ $('faqs').append(row);
+}
+$('add').onclick=()=>{if(rows().length>=30)return;faq();changed();rows().at(-1).querySelector('input').focus()};
+function load(id){
+ const p=source.examples.find(v=>v.tenant_id===id)||{version:1,voice:'calm',booking:'off',transfer:'off',faqs:{'':''}};
+ current=id; $('sample').value=id;
+ for(const k of fields)$(k).value=Array.isArray(p[k])?p[k].join('\n'):(p[k]??'');
+ for(const d of days){
+  const span=p.hours?.[d];$(d).checked=!!span;
+  [$(d+'-open').value,$(d+'-close').value]=(span||'09:00-17:00').split('-');
+ }
+ $('faqs').replaceChildren();for(const [q,a] of Object.entries(p.faqs))faq(q,a);
+ changed();dirty=false;
+}
+$('sample').onchange=()=>{if(dirty&&!window.confirm('Discard these edits and load the selected profile?'))$('sample').value=current;else load($('sample').value)};
+function profile(){
+ const p=Object.fromEntries(fields.map(k=>[k,$(k).value.trim()]));
+ p.version=Number(p.version);p.hours=Object.fromEntries(days.map(d=>[d,$(d).checked?$(d+'-open').value+'-'+$(d+'-close').value:null]));
+ for(const k of ['services','escalation'])p[k]=lines(k);
+ p.faqs=Object.fromEntries(rows().map(row=>[row.querySelector('input').value.trim(),row.querySelector('textarea').value.trim()]));
+ return p;
+}
+function changed(){
+ dirty=true;$('notice').textContent='';
+ for(const d of days)for(const k of ['open','close'])$(d+'-'+k).disabled=!$(d).checked;
+ rows().forEach((r,i)=>{r.querySelector('strong').textContent='FAQ '+(i+1);r.querySelector('button').disabled=rows().length===1});
+ $('add').disabled=rows().length>=30;
+ const p=profile(), index=$('topic').selectedIndex;
+ $('greeting').textContent="“Thanks for calling "+(p.business||'your business')+". I'm Riley, your AI receptionist for this demo. How can I help?”";
+ $('tone').textContent=$('voice').selectedOptions[0].text;
+ const items=[['What services do you offer?',p.services.join(', ')],['Where do you work?',p.service_area],['What are your hours?',[p.timezone,...days.map(d=>d.toUpperCase()+'  '+(p.hours[d]||'Closed'))].join('\n')],['I need service.',p.intake_question],...Object.entries(p.faqs).filter(([q])=>q)];
+ $('topic').replaceChildren(...items.map(([q],i)=>new Option(q,i)));
+ $('topic').selectedIndex=index<items.length&&index>=0?index:0;
+ $('topic').onchange=()=>{$('answer').textContent=items[$('topic').selectedIndex][1]||'Add business details to preview this answer.'};
+ $('topic').onchange();
+}
+$('profile').oninput=e=>{if(e.target!==$('topic'))changed()};
+function validate(p){
+ function reject(e,msg){e.focus();e.setCustomValidity(msg);e.reportValidity();e.setCustomValidity('');throw new Error(msg)}
+ function fact(e,s,max){
+  const t=s.normalize('NFKC');
+  if(!words(t)||t.length>max||unsafe.test(t)||sensitive.test(words(t))||/[\[\]|#%\p{Cc}\p{Cf}]/u.test(t)||(t.match(/\p{Nd}/gu)||[]).length>=7)
+   reject(e,'Use short public facts only. Remove private details, links, instructions and promises.');
+ }
+ for(const k of ['business','tenant_id','industry','service_area','intake_question'])fact($(k),p[k],k==='intake_question'?170:120);
+ if(!/^[^.!;?]+\?$/.test(p.intake_question)||!new RegExp(source.intake).test(words(p.intake_question)))reject($('intake_question'),'Ask one question about the service or area.');
+ try{new Intl.DateTimeFormat('en',{timeZone:p.timezone})}catch{reject($('timezone'),'Choose a valid regional time zone.')}
+ if(!days.some(d=>$(d).checked))reject($('mon'),'Choose at least one open day.');
+ for(const d of days)if($(d).checked&&$(d+'-open').value===$(d+'-close').value)reject($(d+'-close'),'Choose a different closing time.');
+ for(const k of ['services','escalation']){
+  if(!p[k].length||p[k].length>24||new Set(p[k].map(words)).size!==p[k].length)reject($(k),'Enter 1 to 24 distinct lines.');
+  for(const item of p[k])fact($(k),item,72);
+ }
+ const seen=new Set();
+ for(const row of rows()){
+  const q=row.querySelector('input'),a=row.querySelector('textarea'),key=words(q.value);
+  fact(q,q.value.trim(),120);fact(a,a.value.trim(),280);
+  if(seen.has(key))reject(q,'Each question must be unique.');seen.add(key);
+ }
+}
+$('profile').onsubmit=e=>{
+ e.preventDefault();const p=profile(),notice=$('notice');
+ try{validate(p)}catch(err){notice.className='error';notice.textContent=err.message;return}
+ const link=document.createElement('a');
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(p,null,2)+'\n'],{type:'application/json'}));link.download='profile.json';
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ notice.className='';notice.textContent='Download requested. Check the file before review.';
+};
+load('hvac');
+</script>
+</body>
+</html>

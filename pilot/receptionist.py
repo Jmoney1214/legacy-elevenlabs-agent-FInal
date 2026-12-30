@@ -43,7 +43,9 @@ DANGER = re.compile(
     r"\b(?:fire|smoke|smoking|smoldering|sparks?|sparking|electrocuted|electric shock|"
     r"rotten eggs?|(?:natural gas|gas|propane)(?: [a-z]+){0,4} (?:leaks?|leaking|escaping)|"
     r"(?:leaking|smells? like|odor of) (?:natural )?(?:gas|propane)|"
-    r"carbon monoxide|co alarm|gas (?:leak|odor|smell)|smell (?:of )?(?:natural )?gas|"
+    r"carbon monoxide|co alarm|gas (?:leak|odor|smell)|smells? (?:of |like )?(?:natural )?(?:gas|propane)|"
+    r"unconscious|unresponsive|bleeding (?:badly|heavily)|severe bleeding|"
+    r"(?:not|isn t|stopped) breathing|can(?:not| t) breathe|trapped inside|explosion|"
     r"burning smell|smell burning|exposed live wires?|roof caved in|roof collapse|"
     r"life threatening|immediate danger|someone is hurt|emergency services)\b"
 )

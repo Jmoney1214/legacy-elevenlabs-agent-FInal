@@ -7,6 +7,7 @@ import sqlite3
 
 import crm
 import engagement
+import factory as product
 import fulfillment
 import oversight
 from oversight import require
@@ -159,11 +160,14 @@ class Workbench:
         checks = quality.evaluate(p)
         try:
             oversight.qa(checks)
+            draft = product.prepare(fulfillment.tenant_for(lid), p)
+            oversight.offline(draft)
+            require(draft["qa"]["simulation"] == checks["checks"], "QA disagreement")
         except (KeyError, ValueError, TypeError):
             self._record(r, "12", "hold", [candidate["profile_ref"], sales.fingerprint(checks)])
             raise
-        self._record(r, "12", "passed", [candidate["profile_ref"], checks])
-        return dict(candidate=candidate, qa=checks, external_actions=[])
+        self._record(r, "12", "passed", [candidate["profile_ref"], checks, draft["fingerprint"]])
+        return dict(candidate=candidate, qa=checks, draft=draft, external_actions=[])
 
     def account(self, lid, quote, receipt, profile, snapshots):
         # Recheck the exact tenant, receipt and QA. No caller-supplied "passed" flag.
@@ -266,6 +270,7 @@ def rehearse():
             else:
                 raise ValueError("suppression escaped")
             evidence.append(dict(trade=report["lead"]["trade"], checks=len(bundle["qa"]["checks"]),
+                                 package_checks=len(bundle["draft"]["qa"]["package"]),
                                  status=bundle["weekly"]["status"], opt_out="blocked"))
         return dict(mode="synthetic_only", outcomes=evidence,
                     audit_records=db.execute("SELECT count(*) FROM audit_v1").fetchone()[0],

@@ -38,6 +38,7 @@ class ArchitectureTests(unittest.TestCase):
         self.assertFalse(report["payment_verified"] or report["live"])
         self.assertEqual(len(report["outcomes"]), 4)
         self.assertTrue(all(r["checks"] == 19 and r["opt_out"] == "blocked" for r in report["outcomes"]))
+        self.assertTrue(all(r["package_checks"] == 14 for r in report["outcomes"]))
 
     def test_idempotent_review_and_minimal_audit(self):
         first = self.work.prepare(self.lid)
